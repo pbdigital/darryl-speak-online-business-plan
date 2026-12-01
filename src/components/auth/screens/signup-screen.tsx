@@ -145,7 +145,8 @@ export function SignupScreen({ email = '', onBack, onPowerAgentSso }: SignupScre
             Free for 30 days
           </p>
           <h1 className="text-balance text-2xl font-semibold tracking-tight text-gray-900">
-            Build your {CURRENT_PLAN_YEAR} business plan with Darryl
+            Build your Ultimate {CURRENT_PLAN_YEAR} Real Estate Business Plan™ with
+            Darryl Davis
           </h1>
         </div>
       </div>

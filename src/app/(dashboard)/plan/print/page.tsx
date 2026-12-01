@@ -5,7 +5,7 @@ import { CURRENT_PLAN_YEAR } from '@/lib/constants';
 import { PrintablePlan } from '@/components/business-plan/print/printable-plan';
 
 export const metadata: Metadata = {
-  title: `My ${CURRENT_PLAN_YEAR} Business Plan`,
+  title: `My Ultimate ${CURRENT_PLAN_YEAR} Real Estate Business Plan™`,
 };
 
 export default async function PrintPlanPage() {

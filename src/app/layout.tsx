@@ -35,7 +35,7 @@ const openSans = Open_Sans({
 });
 
 export const metadata: Metadata = {
-  title: `MyPlanForSuccess - Your ${CURRENT_PLAN_YEAR} Real Estate Business Plan`,
+  title: `MyPlanForSuccess - Your Ultimate ${CURRENT_PLAN_YEAR} Real Estate Business Plan™`,
   description: "Build your annual business plan with goal-setting, income planning, and accountability tracking for real estate agents.",
 };
 

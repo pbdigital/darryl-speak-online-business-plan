@@ -137,10 +137,10 @@ export function PlanHero({
             {/* Main headline - matching PDF typography */}
             <h1 className="text-4xl leading-tight tracking-tight md:text-5xl lg:text-6xl">
               <span className="font-extrabold">
-                The Ultimate
+                The Ultimate {year}
               </span>
               <br />
-              <span className="font-extrabold">Real Estate Business Plan</span>
+              <span className="font-extrabold">Real Estate Business Plan™</span>
 
             </h1>
 

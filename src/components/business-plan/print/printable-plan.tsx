@@ -120,7 +120,7 @@ export function PrintablePlan({ year, userName }: PrintablePlanProps) {
               <Sheet first>
                 <header className="border-b-4 border-[#1a2744] pb-10 pt-6">
                   <p className="text-xs font-bold uppercase tracking-[0.3em] text-slate-500">
-                    The Ultimate Real Estate Business Plan
+                    The Ultimate {year} Real Estate Business Plan™
                   </p>
                   <h1 className="mt-4 font-serif text-7xl font-bold leading-none text-[#1a2744]">{year}</h1>
                   <p className="mt-6 font-serif text-2xl text-slate-900">{userName}</p>
@@ -232,7 +232,7 @@ function PlanFooter({ year, className }: { year: number; className?: string }) {
   return (
     <footer className={cn("flex items-center justify-between gap-6 border-t border-slate-200 pt-3", className)}>
       <p className="text-[11px] leading-snug text-slate-500">
-        Built with Darryl Davis&apos;s free {year} Business Plan,{" "}
+        Built with Darryl Davis&apos;s free Ultimate {year} Real Estate Business Plan™,{" "}
         <span className="font-semibold text-[#1a2744]">{host}</span>
       </p>
       <div className="flex shrink-0 items-center gap-2">

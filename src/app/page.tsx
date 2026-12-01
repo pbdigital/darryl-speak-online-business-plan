@@ -333,8 +333,8 @@ function HeroSection() {
                     : "opacity-0 translate-y-4"
                 )}
               >
-                Build your {CURRENT_PLAN_YEAR} real estate business plan online,
-                free.
+                Build your Ultimate {CURRENT_PLAN_YEAR} Real Estate Business Plan™
+                online, free.
               </h1>
 
               {/* Description paragraphs */}
