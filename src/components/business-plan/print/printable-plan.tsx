@@ -225,7 +225,7 @@ function Sheet({ first = false, children }: { first?: boolean; children: ReactNo
 function CoverFigure({ label, value, fit = false }: { label: string; value: string; fit?: boolean }) {
   const longestWord = Math.max(1, ...value.split(/\s+/).map((word) => word.length));
   const fitStyle = fit
-    ? { fontSize: `clamp(0.875rem, calc(100cqi / ${(longestWord * 0.82).toFixed(2)}), 1.5rem)` }
+    ? { fontSize: `clamp(0.75rem, calc(100cqi / ${(longestWord * 0.9).toFixed(2)}), 1.5rem)` }
     : undefined;
 
   return (
