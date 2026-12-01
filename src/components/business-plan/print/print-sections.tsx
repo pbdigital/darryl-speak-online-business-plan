@@ -16,6 +16,7 @@ import {
   Row,
   SignatureLine,
   Stat,
+  Subgroup,
   formatCurrency,
   formatNumber,
   hasText,
@@ -59,11 +60,15 @@ export function ReflectionPrint({ data }: { data: SectionOneData }) {
       </Group>
 
       <Group title="Self-reflection & values">
-        <Answer label="What aspects of your life do you feel most fulfilled in, and why?" value={data.mostFulfilled} />
-        <Answer label="What aspects of your life do you feel the least satisfied with, and why?" value={data.leastSatisfied} />
-        <Answer label="How would you describe your overall well-being? Emotionally, mentally, and physically?" value={data.overallWellbeing} />
-        <Answer label="What are your core values, and how did you align with them over the past 12 months?" value={data.coreValuesAlignment} />
-        <Answer label="Are there any values or priorities you want to shift or focus on in the next 12 months?" value={data.valuePrioritiesShift} />
+        <Subgroup title="Self-Reflection">
+          <Answer label="What aspects of your life do you feel most fulfilled in, and why?" value={data.mostFulfilled} />
+          <Answer label="What aspects of your life do you feel the least satisfied with, and why?" value={data.leastSatisfied} />
+          <Answer label="How would you describe your overall well-being? Emotionally, mentally, and physically?" value={data.overallWellbeing} />
+        </Subgroup>
+        <Subgroup title="Values and Priorities">
+          <Answer label="What are your core values, and how did you align with them over the past 12 months?" value={data.coreValuesAlignment} />
+          <Answer label="Are there any values or priorities you want to shift or focus on in the next 12 months?" value={data.valuePrioritiesShift} />
+        </Subgroup>
       </Group>
 
       <Group title="Goals & intentions">
@@ -83,25 +88,33 @@ export function ReflectionPrint({ data }: { data: SectionOneData }) {
       </Group>
 
       <Group title="Self-care & growth">
-        <Answer label="What self-care practices or habits do you want to prioritize in the next 12 months?" value={data.selfCarePriorities} />
-        <Answer label="How will you nurture your mental, emotional, and physical well-being?" value={data.nurturingWellbeing} />
-        <Answer label="What are some methods that contribute to your self-care that you enjoy?" value={data.selfCareMethods} />
-        <Answer label="What skills or knowledge do you want to acquire or improve upon in the next 12 months?" value={data.skillsToImprove} />
-        <Answer label="How will you commit to continuous learning and personal growth?" value={data.learningCommitment} />
-        <Answer label="In what ways do you want to give back or contribute to your community or causes you care about?" value={data.giveBackCommunity} />
-        <Answer label="How can you make a positive impact on others?" value={data.positiveImpact} />
+        <Subgroup title="Self-Care and Well-Being">
+          <Answer label="What self-care practices or habits do you want to prioritize in the next 12 months?" value={data.selfCarePriorities} />
+          <Answer label="How will you nurture your mental, emotional, and physical well-being?" value={data.nurturingWellbeing} />
+          <Answer label="What are some methods that contribute to your self-care that you enjoy?" value={data.selfCareMethods} />
+        </Subgroup>
+        <Subgroup title="Personal Growth and Learning">
+          <Answer label="What skills or knowledge do you want to acquire or improve upon in the next 12 months?" value={data.skillsToImprove} />
+          <Answer label="How will you commit to continuous learning and personal growth?" value={data.learningCommitment} />
+        </Subgroup>
+        <Subgroup title="Giving Back & Contribution">
+          <Answer label="In what ways do you want to give back or contribute to your community or causes you care about?" value={data.giveBackCommunity} />
+          <Answer label="How can you make a positive impact on others?" value={data.positiveImpact} />
+        </Subgroup>
       </Group>
 
       <Group title="Mantra & accountability">
         <div className="break-inside-avoid rounded-xl border-2 border-[#1a2744] px-6 py-5 text-center">
           <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-500">My word for the year</p>
-          <p className="mt-1 font-serif text-3xl font-bold uppercase tracking-wide text-[#1a2744]">
+          <p className="mt-1 font-serif text-3xl font-bold uppercase tracking-wide text-[#1a2744] [overflow-wrap:anywhere]">
             {hasText(data.mantra) ? data.mantra : " "}
           </p>
         </div>
-        <Answer label="How will you hold yourself accountable for your goals and intentions?" value={data.accountabilityMethod} />
-        <Answer label="Is there a person or people that you can partner with to stay accountable?" value={data.accountabilityPartner} />
-        <Answer label="What tools or methods will you use to track your progress throughout the year?" value={data.progressTrackingTools} />
+        <Subgroup title="Accountability and Tracking">
+          <Answer label="How will you hold yourself accountable for your goals and intentions?" value={data.accountabilityMethod} />
+          <Answer label="Is there a person or people that you can partner with to stay accountable?" value={data.accountabilityPartner} />
+          <Answer label="What tools or methods will you use to track your progress throughout the year?" value={data.progressTrackingTools} />
+        </Subgroup>
       </Group>
 
       <Group title="Celebration & reflection">
@@ -213,6 +226,9 @@ const MANIFEST_CATEGORIES = [
   { key: "businessGoals", label: "Business" },
 ] as const;
 
+/** A custom expense the agent left unnamed still prints with a label. */
+const expenseName = (name: string) => (hasText(name) ? name : "Other expense");
+
 export function IncomePlanningPrint({
   data,
   calculated,
@@ -244,7 +260,7 @@ export function IncomePlanningPrint({
         <Group title="Monthly personal expenses">
           <div>
             {personal.length > 0 ? (
-              personal.map((e, i) => <Row key={i} label={e.name} value={formatCurrency(e.amount)} />)
+              personal.map((e, i) => <Row key={i} label={expenseName(e.name)} value={formatCurrency(e.amount)} />)
             ) : (
               <BlankLines count={3} />
             )}
@@ -254,7 +270,7 @@ export function IncomePlanningPrint({
         <Group title="Monthly business expenses">
           <div>
             {business.length > 0 ? (
-              business.map((e, i) => <Row key={i} label={e.name} value={formatCurrency(e.amount)} />)
+              business.map((e, i) => <Row key={i} label={expenseName(e.name)} value={formatCurrency(e.amount)} />)
             ) : (
               <BlankLines count={3} />
             )}

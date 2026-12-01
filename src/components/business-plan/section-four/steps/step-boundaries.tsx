@@ -1,7 +1,7 @@
 "use client";
 
-import { Shield } from "lucide-react";
-import { useSectionFourStore } from "@/stores/section-four-store";
+import { Plus, Shield } from "lucide-react";
+import { MAX_BOUNDARIES, useSectionFourStore } from "@/stores/section-four-store";
 import {
   StepContainer,
   StepHeader,
@@ -14,6 +14,8 @@ import { CURRENT_PLAN_YEAR } from "@/lib/constants";
 export function StepBoundaries() {
   const boundaries = useSectionFourStore((state) => state.data.boundaries);
   const updateBoundary = useSectionFourStore((state) => state.updateBoundary);
+  const addBoundary = useSectionFourStore((state) => state.addBoundary);
+  const removeBoundary = useSectionFourStore((state) => state.removeBoundary);
 
   return (
     <StepContainer>
@@ -44,8 +46,20 @@ export function StepBoundaries() {
             onChange={(value) => updateBoundary(index, value)}
             minHeight={80}
             maxHeight={200}
+            onRemove={boundaries.length > 1 ? () => removeBoundary(index) : undefined}
+            removeLabel={`Remove boundary ${index + 1}`}
           />
         ))}
+        {boundaries.length < MAX_BOUNDARIES && (
+          <button
+            type="button"
+            onClick={addBoundary}
+            className="flex w-full items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-slate-200 px-6 py-4 text-sm font-semibold text-slate-600 transition-colors hover:border-[#1a2744] hover:text-[#1a2744]"
+          >
+            <Plus className="h-4 w-4" />
+            Add another boundary
+          </button>
+        )}
       </div>
 
       <UpNextFooter text="List your self-care practices" />

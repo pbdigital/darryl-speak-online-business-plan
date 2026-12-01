@@ -62,7 +62,11 @@ export interface SwotSection {
 export interface ExpenseItem {
   name: string;
   amount: number | null;
+  /** True for a line the agent added and named themselves */
+  custom?: boolean;
 }
+
+export type ExpenseList = 'personalExpenses' | 'businessExpenses';
 
 export interface GoalItem {
   name: string;

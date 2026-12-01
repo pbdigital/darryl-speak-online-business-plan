@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAutoResize } from "@/hooks/use-auto-resize";
 
@@ -17,6 +18,10 @@ interface PremiumTextareaProps {
   maxHeight?: number;
   /** Optional question number to display as a badge */
   number?: number;
+  /** Shows a remove button in the corner when given */
+  onRemove?: () => void;
+  /** Accessible name for the remove button */
+  removeLabel?: string;
 }
 
 export function PremiumTextarea({
@@ -29,6 +34,8 @@ export function PremiumTextarea({
   minHeight = 120,
   maxHeight = 300,
   number,
+  onRemove,
+  removeLabel = "Remove",
 }: PremiumTextareaProps) {
   const [isFocused, setIsFocused] = useState(false);
 
@@ -74,6 +81,18 @@ export function PremiumTextarea({
             number
           )}
         </div>
+      )}
+
+      {onRemove && (
+        <button
+          type="button"
+          onClick={onRemove}
+          aria-label={removeLabel}
+          title={removeLabel}
+          className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-[#1a2744]"
+        >
+          <X className="h-4 w-4" />
+        </button>
       )}
 
       {/* Question label */}

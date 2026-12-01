@@ -3,6 +3,7 @@ import { persist } from 'zustand/middleware';
 import type {
   IncomePlanningSection,
   CalculatedMetrics,
+  ExpenseList,
 } from '@/types/business-plan';
 
 // Conversion ratios (constants from the PDF)
@@ -65,6 +66,9 @@ interface BusinessPlanStore {
   // Actions
   updatePersonalExpense: (index: number, amount: number | null) => void;
   updateBusinessExpense: (index: number, amount: number | null) => void;
+  addExpense: (list: ExpenseList) => void;
+  renameExpense: (list: ExpenseList, index: number, name: string) => void;
+  removeExpense: (list: ExpenseList, index: number) => void;
   updateGoal: (
     category: 'familyGoals' | 'financialGoals' | 'personalGoals' | 'businessGoals',
     index: number,
@@ -101,6 +105,9 @@ interface BusinessPlanStore {
   getStepMissingFields: (step: number) => string[];
   getIncompleteSteps: () => IncompleteStep[];
 }
+
+/** Most expense lines an agent can add to each list. */
+export const MAX_CUSTOM_EXPENSES = 10;
 
 // Default personal expense items from the PDF
 const defaultPersonalExpenses = [
@@ -224,6 +231,41 @@ export const useBusinessPlanStore = create<BusinessPlanStore>()(
       newExpenses[index] = { ...newExpenses[index], amount };
       return {
         incomePlanning: { ...state.incomePlanning, businessExpenses: newExpenses },
+        isDirty: true,
+      };
+    });
+    get().recalculate();
+  },
+
+  addExpense: (list) => {
+    set((state) => {
+      const expenses = state.incomePlanning[list];
+      if (expenses.filter((e) => e.custom).length >= MAX_CUSTOM_EXPENSES) return state;
+      return {
+        incomePlanning: {
+          ...state.incomePlanning,
+          [list]: [...expenses, { name: '', amount: null, custom: true }],
+        },
+        isDirty: true,
+      };
+    });
+  },
+
+  renameExpense: (list, index, name) => {
+    set((state) => {
+      const expenses = [...state.incomePlanning[list]];
+      if (!expenses[index]?.custom) return state;
+      expenses[index] = { ...expenses[index], name };
+      return { incomePlanning: { ...state.incomePlanning, [list]: expenses }, isDirty: true };
+    });
+  },
+
+  removeExpense: (list, index) => {
+    set((state) => {
+      const expenses = state.incomePlanning[list];
+      if (!expenses[index]?.custom) return state;
+      return {
+        incomePlanning: { ...state.incomePlanning, [list]: expenses.filter((_, i) => i !== index) },
         isDirty: true,
       };
     });

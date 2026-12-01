@@ -136,7 +136,7 @@ export function PrintablePlan({ year, userName }: PrintablePlanProps) {
                     label="Transactions to close"
                     value={calculated.totalTransactionsNeeded > 0 ? formatNumber(calculated.totalTransactionsNeeded) : ""}
                   />
-                  <CoverFigure label="My word for the year" value={hasText(reflection.mantra) ? reflection.mantra : ""} />
+                  <CoverFigure fit label="My word for the year" value={hasText(reflection.mantra) ? reflection.mantra : ""} />
                 </div>
 
                 <div className="mt-12">
@@ -217,11 +217,29 @@ function Sheet({ first = false, children }: { first?: boolean; children: ReactNo
   );
 }
 
-function CoverFigure({ label, value }: { label: string; value: string }) {
+/**
+ * One figure on the cover. With `fit`, the text shrinks so its longest word
+ * fits the box (a long word for the year), and wraps between words, rather
+ * than being cut off.
+ */
+function CoverFigure({ label, value, fit = false }: { label: string; value: string; fit?: boolean }) {
+  const longestWord = Math.max(1, ...value.split(/\s+/).map((word) => word.length));
+  const fitStyle = fit
+    ? { fontSize: `clamp(0.875rem, calc(100cqi / ${(longestWord * 0.82).toFixed(2)}), 1.5rem)` }
+    : undefined;
+
   return (
-    <div className="rounded-xl border border-slate-200 px-4 py-4">
+    <div className="rounded-xl border border-slate-200 px-4 py-4 [container-type:inline-size]">
       <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{label}</p>
-      <p className="mt-1 truncate font-serif text-2xl font-bold text-[#1a2744]">{value || " "}</p>
+      <p
+        className={cn(
+          "mt-1 font-serif text-2xl font-bold text-[#1a2744]",
+          fit ? "leading-tight [overflow-wrap:anywhere]" : "truncate"
+        )}
+        style={fitStyle}
+      >
+        {value || " "}
+      </p>
     </div>
   );
 }

@@ -1,15 +1,16 @@
 "use client";
 
 import { Briefcase } from "lucide-react";
-import { useBusinessPlanStore } from "@/stores/business-plan-store";
+import { MAX_CUSTOM_EXPENSES, useBusinessPlanStore } from "@/stores/business-plan-store";
 import { StepContainer, StepHeader, DarrylTip, UpNextFooter } from "@/components/business-plan/ui";
 import { ExpenseTable } from "../ui/expense-table";
 import { SummaryCard } from "../ui/summary-card";
 import { CalculatedField } from "../ui/calculated-field";
 
 export function StepBusinessExpenses() {
-  const { incomePlanning, calculated, updateBusinessExpense } =
+  const { incomePlanning, calculated, updateBusinessExpense, addExpense, renameExpense, removeExpense } =
     useBusinessPlanStore();
+  const customCount = incomePlanning.businessExpenses.filter((e) => e.custom).length;
 
   return (
     <StepContainer>
@@ -29,6 +30,10 @@ export function StepBusinessExpenses() {
       <ExpenseTable
         expenses={incomePlanning.businessExpenses}
         onUpdate={updateBusinessExpense}
+        onAdd={() => addExpense("businessExpenses")}
+        onRename={(index, name) => renameExpense("businessExpenses", index, name)}
+        onRemove={(index) => removeExpense("businessExpenses", index)}
+        canAdd={customCount < MAX_CUSTOM_EXPENSES}
         totalLabel="Monthly Business Total"
         total={calculated.monthlyBusinessTotal}
         className="mb-8"

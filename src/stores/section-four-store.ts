@@ -4,6 +4,8 @@ import type { MindsetSection } from "@/types/business-plan";
 
 // Initialize arrays with empty strings
 const createEmptyAffirmations = (): string[] => Array.from({ length: 5 }, () => "");
+/** Most boundaries an agent can list; the screen starts with four. */
+export const MAX_BOUNDARIES = 12;
 const createEmptyBoundaries = (): string[] => Array.from({ length: 4 }, () => "");
 const createEmptySelfCare = (): string[] => Array.from({ length: 4 }, () => "");
 const createEmptySupport = (): string[] => Array.from({ length: 4 }, () => "");
@@ -70,6 +72,8 @@ interface SectionFourStore {
 
   // Actions for boundaries
   updateBoundary: (index: number, value: string) => void;
+  addBoundary: () => void;
+  removeBoundary: (index: number) => void;
 
   // Actions for self-care
   updateSelfCareCommitment: (index: number, value: string) => void;
@@ -215,6 +219,26 @@ export const useSectionFourStore = create<SectionFourStore>()(
         set((state) => ({
           data: { ...state.data, morningRoutine: "", eveningRoutine: "" },
         }));
+      },
+
+      addBoundary: () => {
+        set((state) => {
+          if (state.data.boundaries.length >= MAX_BOUNDARIES) return state;
+          return {
+            data: { ...state.data, boundaries: [...state.data.boundaries, ""] },
+            isDirty: true,
+          };
+        });
+      },
+
+      removeBoundary: (index) => {
+        set((state) => {
+          if (state.data.boundaries.length <= 1) return state;
+          return {
+            data: { ...state.data, boundaries: state.data.boundaries.filter((_, i) => i !== index) },
+            isDirty: true,
+          };
+        });
       },
 
       resetBoundaries: () => {

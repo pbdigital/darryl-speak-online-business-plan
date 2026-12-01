@@ -96,6 +96,16 @@ export function Group({
   );
 }
 
+/** A titled block inside a group, matching a sub-heading on the plan's screens. */
+export function Subgroup({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="space-y-4">
+      <h4 className="break-after-avoid font-serif text-[17px] font-bold text-[#1a2744]">{title}</h4>
+      {children}
+    </div>
+  );
+}
+
 /** One question and the user's answer, or ruled lines when it's blank. */
 export function Answer({
   label,
@@ -118,21 +128,21 @@ export function Answer({
   );
 }
 
-/** A bulleted list of the filled entries, or ruled lines when there are none. */
+/** A numbered list of the filled entries, matching the numbered boxes on screen, or ruled lines when there are none. */
 export function AnswerList({ label, items }: { label?: string; items: string[] }) {
   const filled = items.filter(hasText);
   return (
     <div className="break-inside-avoid">
       {label && <p className="mb-1 text-[13px] font-semibold text-slate-600">{label}</p>}
       {filled.length > 0 ? (
-        <ul className="space-y-1.5">
+        <ol className="space-y-1.5">
           {filled.map((item, i) => (
             <li key={i} className="flex gap-3 text-[15px] leading-relaxed text-slate-900">
-              <span className="mt-[0.6em] h-1.5 w-1.5 shrink-0 rounded-full bg-[#1a2744]" />
+              <span className="w-5 shrink-0 text-right font-bold tabular-nums text-[#1a2744]">{i + 1}.</span>
               <span className="whitespace-pre-wrap">{item}</span>
             </li>
           ))}
-        </ul>
+        </ol>
       ) : (
         <BlankLines count={3} />
       )}
