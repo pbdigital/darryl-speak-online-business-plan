@@ -93,3 +93,15 @@ export interface UsersPagination {
   pageSize: number;
   total: number;
 }
+
+export interface UserPlanSection {
+  id: string;
+  section_key: string;
+  data: Record<string, unknown>;
+  updated_at: string;
+}
+
+export interface ResetAccessResponse {
+  resetType: 'email' | 'sso';
+  message: string;
+}

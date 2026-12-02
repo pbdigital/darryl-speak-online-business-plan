@@ -2,7 +2,6 @@ import { getAdminUsers } from '@/lib/api/admin-users-server';
 import { UsersTable } from '@/components/admin/users-table';
 import { AdminUser } from '@/types/admin';
 import { Button } from '@/components/ui/button';
-import Link from 'next/link';
 
 export default async function AdminUsersPage() {
   let users: AdminUser[] = [];
@@ -23,7 +22,7 @@ export default async function AdminUsersPage() {
           </p>
         </div>
         <Button asChild variant="outline">
-          <Link href="/admin/users/export">Export CSV</Link>
+          <a href="/admin/users/export" download>Export CSV</a>
         </Button>
       </div>
 
