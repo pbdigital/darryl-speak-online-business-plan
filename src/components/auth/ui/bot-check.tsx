@@ -29,10 +29,13 @@ export interface BotCheck {
 
 export function useBotCheck(): BotCheck {
   const ref = useRef<TurnstileInstance | null>(null);
+  // Set when the widget can't run (blocked script, unknown hostname), so a
+  // submit doesn't sit waiting for a token that won't come.
+  const failedRef = useRef(false);
 
   const getToken = useCallback(async () => {
     const widget = ref.current;
-    if (!SITE_KEY || !widget) return undefined;
+    if (!SITE_KEY || !widget || failedRef.current) return undefined;
     try {
       return await widget.getResponsePromise(TOKEN_WAIT_MS);
     } catch {
@@ -45,10 +48,20 @@ export function useBotCheck(): BotCheck {
     ref.current?.reset();
   }, []);
 
+  const onSuccess = useCallback(() => {
+    failedRef.current = false;
+  }, []);
+
+  const onError = useCallback(() => {
+    failedRef.current = true;
+  }, []);
+
   const widget = SITE_KEY ? (
     <Turnstile
       ref={ref}
       siteKey={SITE_KEY}
+      onSuccess={onSuccess}
+      onError={onError}
       className="flex justify-center empty:hidden"
       options={{
         appearance: 'interaction-only',
