@@ -502,7 +502,13 @@ function IncomePlanningSection_View({
     { label: 'Manifest Goals Total', value: calculated.manifestGoalsTotal, format: 'currency' },
     { label: 'Target Take-Home Income', value: calculated.targetTakeHomeIncome, format: 'currency' },
     { label: 'Annual Taxable Income Needed', value: calculated.annualTaxableIncomeNeeded, format: 'currency' },
-    { label: 'GCI Needed', value: calculated.gciNeeded, format: 'currency' },
+    // Same rule as the agent's own Section 3 and printed plan: with a broker
+    // cap, the GCI goal is the cap plus taxable income.
+    {
+      label: 'GCI Needed',
+      value: (data.brokerCapAmount ?? 0) > 0 ? calculated.adjustedGciNeeded : calculated.gciNeeded,
+      format: 'currency',
+    },
     { label: 'Total Transactions Needed', value: calculated.totalTransactionsNeeded, format: 'number' },
   ];
 
@@ -647,7 +653,11 @@ function IncomePlanningSection_View({
               <NumberValue value={data.averageSalesPrice} format="currency" />
             </FieldRow>
             <FieldRow label="Avg. Commission Rate">
-              <NumberValue value={data.averageCommissionRate} format="percent" />
+              {/* Stored as a fraction (0.03 is 3%), unlike tax rate and split. */}
+              <NumberValue
+                value={data.averageCommissionRate == null ? null : data.averageCommissionRate * 100}
+                format="percent"
+              />
             </FieldRow>
             <FieldRow label="Work Days/Week">
               <NumberValue value={data.workDaysPerWeek} />

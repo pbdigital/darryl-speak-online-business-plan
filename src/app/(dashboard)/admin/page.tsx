@@ -102,15 +102,16 @@ export default async function AdminDashboardPage() {
                 Search, filter, and manage user accounts
               </p>
             </Link>
-            <Link
-              href="/admin/users?export=true"
+            <a
+              href="/admin/users/export"
+              download
               className="block p-3 rounded-lg border hover:bg-gray-50 transition-colors"
             >
               <p className="font-medium text-gray-900">Export User Data</p>
               <p className="text-sm text-gray-600">
                 Download user list as CSV
               </p>
-            </Link>
+            </a>
             <Link
               href="/admin/team"
               className="block p-3 rounded-lg border hover:bg-gray-50 transition-colors"
