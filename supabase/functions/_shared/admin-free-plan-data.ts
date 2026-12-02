@@ -132,7 +132,10 @@ function countFunnel(users: CohortUser[]): FreePlanFunnel {
  * Builds the free plan funnel and user list.
  *
  * The cohort is everyone who signed up through the free plan: a 'signed_up'
- * plan event, or a free account (covers anyone from before events existed).
+ * plan event, or a free account that confirmed its email (covers anyone from
+ * before events existed). Sign-ups that never confirmed are left out: nobody
+ * can open the plan without confirming, and bots sign up with other people's
+ * emails and never confirm.
  * Admins are left out: they are staff, and making someone an admin makes
  * them a member, which would otherwise count as a POWER AGENT sign-up.
  * "Became member" means a cohort user whose account is now a member.
@@ -166,7 +169,9 @@ export function buildFreePlanReport(
     const profile = profilesById.get(authUser.id);
     const events = eventsByUser.get(authUser.id) ?? new Map<string, string>();
     const signedUpEvent = events.get('signed_up');
-    if (!signedUpEvent && profile?.account_type !== 'free') return;
+    if (!signedUpEvent && (profile?.account_type !== 'free' || !authUser.email_confirmed_at)) {
+      return;
+    }
     // Admins are DDS and PB Digital staff, not agents trying the plan.
     if (profile?.is_admin) return;
 

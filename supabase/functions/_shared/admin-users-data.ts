@@ -54,6 +54,8 @@ export interface AdminUserRecord {
   created_at: string;
   updated_at: string;
   last_sign_in_at: string | null;
+  /** Null until the person clicks the link in the confirmation email. */
+  email_confirmed_at: string | null;
   auth_provider: string | null;
   auth_created_at: string | null;
   sections_completed: number;
@@ -213,6 +215,7 @@ function mapAdminUser(
     created_at: profile?.created_at ?? authUser.created_at,
     updated_at: profile?.updated_at ?? authUser.updated_at ?? authUser.created_at,
     last_sign_in_at: authUser.last_sign_in_at ?? null,
+    email_confirmed_at: authUser.email_confirmed_at ?? null,
     auth_provider:
       typeof authUser.app_metadata?.provider === 'string'
         ? authUser.app_metadata.provider

@@ -34,6 +34,9 @@ export function UsersTable({ users }: UsersTableProps) {
   const [search, setSearch] = useState('');
   const [authFilter, setAuthFilter] = useState<string>('all');
   const [completionFilter, setCompletionFilter] = useState<string>('all');
+  // Unconfirmed sign-ups can't open a plan and are mostly bots, so they are
+  // hidden unless asked for.
+  const [emailFilter, setEmailFilter] = useState<string>('confirmed');
   const [currentPage, setCurrentPage] = useState(1);
   const [lockPendingId, setLockPendingId] = useState<string | null>(null);
   const [lockError, setLockError] = useState<string | null>(null);
@@ -56,6 +59,10 @@ export function UsersTable({ users }: UsersTableProps) {
         if (authFilter === 'email' && user.auth_provider === 'wordpress') return false;
       }
 
+      // Email confirmation filter
+      if (emailFilter === 'confirmed' && !user.email_confirmed_at) return false;
+      if (emailFilter === 'unconfirmed' && user.email_confirmed_at) return false;
+
       // Completion filter
       if (completionFilter !== 'all') {
         const completion = user.sections_completed / user.total_sections;
@@ -66,7 +73,7 @@ export function UsersTable({ users }: UsersTableProps) {
 
       return true;
     });
-  }, [users, search, authFilter, completionFilter]);
+  }, [users, search, authFilter, completionFilter, emailFilter]);
 
   const paginatedUsers = useMemo(() => {
     const start = (currentPage - 1) * PAGE_SIZE;
@@ -210,6 +217,22 @@ export function UsersTable({ users }: UsersTableProps) {
             <SelectItem value="not-started">Not Started</SelectItem>
             <SelectItem value="in-progress">In Progress</SelectItem>
             <SelectItem value="completed">Completed</SelectItem>
+          </SelectContent>
+        </Select>
+        <Select
+          value={emailFilter}
+          onValueChange={(value) => {
+            setEmailFilter(value);
+            setCurrentPage(1);
+          }}
+        >
+          <SelectTrigger className="w-[220px]">
+            <SelectValue placeholder="Email" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="confirmed">Confirmed email</SelectItem>
+            <SelectItem value="unconfirmed">Waiting for confirmation</SelectItem>
+            <SelectItem value="all">All sign-ups</SelectItem>
           </SelectContent>
         </Select>
       </div>

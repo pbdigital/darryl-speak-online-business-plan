@@ -19,7 +19,7 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
-import { AuthHeader, PasswordInput } from '@/components/auth/ui';
+import { AuthHeader, PasswordInput, useBotCheck } from '@/components/auth/ui';
 import {
   signupSchema,
   getAuthErrorMessage,
@@ -49,6 +49,7 @@ export function SignupScreen({ email = '', onBack, onPowerAgentSso }: SignupScre
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sentTo, setSentTo] = useState<string | null>(null);
+  const botCheck = useBotCheck();
 
   const form = useForm<SignupFormValues>({
     resolver: zodResolver(signupSchema),
@@ -68,12 +69,14 @@ export function SignupScreen({ email = '', onBack, onPowerAgentSso }: SignupScre
     // Shared by the browser pixel event below and the server event sent at
     // email confirmation, so Meta counts the sign-up once.
     const metaEventId = newMetaEventId();
+    const captchaToken = await botCheck.getToken();
 
     const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
       email: data.email,
       password: data.password,
       options: {
         emailRedirectTo: `${window.location.origin}/api/auth/confirm?next=/plan`,
+        captchaToken,
         data: {
           first_name: data.firstName,
           last_name: data.lastName,
@@ -83,6 +86,7 @@ export function SignupScreen({ email = '', onBack, onPowerAgentSso }: SignupScre
         },
       },
     });
+    botCheck.reset();
 
     if (signUpError) {
       setError(getAuthErrorMessage(signUpError.message));
@@ -246,6 +250,8 @@ export function SignupScreen({ email = '', onBack, onPowerAgentSso }: SignupScre
               </FormItem>
             )}
           />
+
+          {botCheck.widget}
 
           <Button type="submit" size="xl" className="w-full" disabled={isLoading}>
             {isLoading ? 'Creating your plan...' : 'Start My Free Plan'}

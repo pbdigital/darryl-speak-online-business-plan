@@ -100,3 +100,24 @@ Deno.test('counts the free plan funnel by sign-up window', () => {
   assertEquals(report.section_counts.last_7_days.swot, 1);
   assertEquals(report.users[2].joined, true);
 });
+
+Deno.test('leaves out free sign-ups that never confirmed their email', () => {
+  const confirmed = (id: string): User =>
+    ({ ...authUser(id), email_confirmed_at: '2026-11-01T00:05:00.000Z' }) as User;
+
+  const report = buildFreePlanReport(
+    {
+      // old-confirmed: free account from before sign-up events existed
+      // bot: signed up with someone else's email and never confirmed
+      authUsers: [confirmed('old-confirmed'), authUser('bot')],
+      profiles: [profile('old-confirmed'), profile('bot')],
+      plans: [],
+      sections: [],
+      events: [],
+    },
+    NOW
+  );
+
+  assertEquals(report.users.map((u) => u.id), ['old-confirmed']);
+  assertEquals(report.funnel.all.signed_up, 1);
+});

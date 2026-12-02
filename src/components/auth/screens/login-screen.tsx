@@ -16,9 +16,10 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
-import { AuthHeader, PasswordInput } from '@/components/auth/ui';
+import { AuthHeader, PasswordInput, useBotCheck } from '@/components/auth/ui';
 import {
   loginSchema,
+  BOT_CHECK_FAILED_MESSAGE,
   getAuthErrorMessage,
   type LoginFormValues,
 } from '@/components/auth/schemas/auth-schemas';
@@ -34,6 +35,7 @@ export function LoginScreen({ email = '', onBack, onSuccess }: LoginScreenProps)
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [resetEmailSent, setResetEmailSent] = useState(false);
+  const botCheck = useBotCheck();
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -49,11 +51,14 @@ export function LoginScreen({ email = '', onBack, onSuccess }: LoginScreenProps)
     setError(null);
 
     const supabase = createClient();
+    const captchaToken = await botCheck.getToken();
 
     const { error: signInError } = await supabase.auth.signInWithPassword({
       email: data.email,
       password: data.password,
+      options: { captchaToken },
     });
+    botCheck.reset();
 
     if (signInError) {
       setError(getAuthErrorMessage(signInError.message));
@@ -78,14 +83,21 @@ export function LoginScreen({ email = '', onBack, onSuccess }: LoginScreenProps)
     setResetEmailSent(false);
 
     const supabase = createClient();
+    const captchaToken = await botCheck.getToken();
     const { error } = await supabase.auth.resetPasswordForEmail(form.getValues('email'), {
       redirectTo: `${window.location.origin}/api/auth/confirm?next=/reset-password`,
+      captchaToken,
     });
+    botCheck.reset();
 
     setIsLoading(false);
 
     if (error) {
-      setError('Unable to send reset email. Please try again.');
+      setError(
+        error.message.toLowerCase().includes('captcha')
+          ? BOT_CHECK_FAILED_MESSAGE
+          : 'Unable to send reset email. Please try again.'
+      );
       return;
     }
 
@@ -183,6 +195,8 @@ export function LoginScreen({ email = '', onBack, onSuccess }: LoginScreenProps)
               </FormItem>
             )}
           />
+
+          {botCheck.widget}
 
           <Button type="submit" size="xl" className="w-full" disabled={isLoading}>
             {isLoading ? 'Logging in...' : 'Log in'}

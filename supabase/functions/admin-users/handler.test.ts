@@ -26,6 +26,7 @@ const adminUser: AdminUserRecord = {
   created_at: '2026-01-01T00:00:00.000Z',
   updated_at: '2026-01-01T00:00:00.000Z',
   last_sign_in_at: null,
+  email_confirmed_at: null,
   auth_provider: 'email',
   auth_created_at: '2026-01-01T00:00:00.000Z',
   sections_completed: 0,

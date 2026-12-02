@@ -15,6 +15,8 @@ export interface AdminUser {
   created_at: string;
   updated_at: string;
   last_sign_in_at: string | null;
+  /** Null until the person clicks the link in the confirmation email. */
+  email_confirmed_at: string | null;
   auth_provider: string | null;
   auth_created_at: string | null;
   sections_completed: number;

@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { grantAdmin, grantAdminByEmail } from '@/lib/api/admin-team';
 import { createClient } from '@/lib/supabase/client';
+import { useBotCheck } from '@/components/auth/ui';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -39,6 +40,8 @@ export function GrantAdminDialog({ open, onOpenChange, users }: GrantAdminDialog
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [invited, setInvited] = useState<string | null>(null);
+  // Supabase checks Turnstile on every reset email sent from the browser.
+  const botCheck = useBotCheck();
 
   const filteredUsers = useMemo(() => {
     if (!search) return users.slice(0, 10);
@@ -105,9 +108,12 @@ export function GrantAdminDialog({ open, onOpenChange, users }: GrantAdminDialog
     // The same email as "Forgot password", so they choose their own password
     // and nobody has to send one.
     const supabase = createClient();
+    const captchaToken = await botCheck.getToken();
     const { error: emailError } = await supabase.auth.resetPasswordForEmail(typedEmail, {
       redirectTo: `${window.location.origin}/api/auth/confirm?next=/reset-password`,
+      captchaToken,
     });
+    botCheck.reset();
 
     setIsLoading(false);
     if (emailError) {
@@ -215,6 +221,8 @@ export function GrantAdminDialog({ open, onOpenChange, users }: GrantAdminDialog
           {error && (
             <p className="text-sm text-red-600">{error}</p>
           )}
+
+          {canCreate && botCheck.widget}
         </div>
         )}
 

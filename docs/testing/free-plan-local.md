@@ -39,3 +39,18 @@ Then open `/plan`. It won't show again that day in the same browser, so use a pr
 To add an admin, open Admin > Admin Team > Add Admin and type their full email. An email with no account gets a new member account (never free, so no Keap tags, countdown or lock) and a set-password email in Mailpit.
 
 Unit checks for the countdown dates: `npm run test:unit`. Edge function checks: `cd supabase/functions && deno test --allow-all`.
+
+## Bot check (Cloudflare Turnstile)
+
+Sign-up, log-in, forgot password and the Add Admin set-password email send a Turnstile token, and production Supabase rejects those calls without one (Authentication > Attack Protection > CAPTCHA, provider Turnstile). The widget only renders when `NEXT_PUBLIC_TURNSTILE_SITE_KEY` is set, so the shared local stack (CAPTCHA off) needs nothing.
+
+To try it with CAPTCHA enforced, run a second local stack from a copy of `supabase/` with its own `project_id` and ports, and add:
+
+```toml
+[auth.captcha]
+enabled = true
+provider = "turnstile"
+secret = "1x0000000000000000000000000000000AA"
+```
+
+Then start the app against it with `NEXT_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA` (always passes, invisible) or `2x00000000000000000000AB` (always fails, so the form shows "We couldn't check that you're a person"). Session refresh, email links and the service-role reset email in `admin-users` are not CAPTCHA-checked.

@@ -42,6 +42,11 @@ export const authErrorMessages: Record<string, string> = {
   default: 'Something went wrong. Please try again.',
 };
 
+export const BOT_CHECK_FAILED_MESSAGE =
+  "We couldn't check that you're a person, not a bot. Please try again.";
+
 export function getAuthErrorMessage(error: string): string {
+  // Supabase rejects a missing or failed Turnstile check with a captcha error.
+  if (error.toLowerCase().includes('captcha')) return BOT_CHECK_FAILED_MESSAGE;
   return authErrorMessages[error] || authErrorMessages.default;
 }
