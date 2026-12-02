@@ -229,6 +229,20 @@ const MANIFEST_CATEGORIES = [
 /** A custom expense the agent left unnamed still prints with a label. */
 const expenseName = (name: string) => (hasText(name) ? name : "Other expense");
 
+/** Expense lines and their total. The last lines stay with the total so it never prints alone on a new page. */
+function ExpenseLedger({ items, total }: { items: IncomePlanningSection["personalExpenses"]; total: number }) {
+  const rows = items.map((e, i) => <Row key={i} label={expenseName(e.name)} value={formatCurrency(e.amount)} />);
+  return (
+    <div>
+      {items.length > 0 ? rows.slice(0, -2) : <BlankLines count={3} />}
+      <div className="break-inside-avoid">
+        {rows.slice(-2)}
+        <Row strong label="Monthly total" value={formatCurrency(total)} />
+      </div>
+    </div>
+  );
+}
+
 export function IncomePlanningPrint({
   data,
   calculated,
@@ -258,24 +272,10 @@ export function IncomePlanningPrint({
 
       <div className="grid grid-cols-2 gap-8">
         <Group title="Monthly personal expenses">
-          <div>
-            {personal.length > 0 ? (
-              personal.map((e, i) => <Row key={i} label={expenseName(e.name)} value={formatCurrency(e.amount)} />)
-            ) : (
-              <BlankLines count={3} />
-            )}
-            <Row strong label="Monthly total" value={formatCurrency(calculated.monthlyPersonalTotal)} />
-          </div>
+          <ExpenseLedger items={personal} total={calculated.monthlyPersonalTotal} />
         </Group>
         <Group title="Monthly business expenses">
-          <div>
-            {business.length > 0 ? (
-              business.map((e, i) => <Row key={i} label={expenseName(e.name)} value={formatCurrency(e.amount)} />)
-            ) : (
-              <BlankLines count={3} />
-            )}
-            <Row strong label="Monthly total" value={formatCurrency(calculated.monthlyBusinessTotal)} />
-          </div>
+          <ExpenseLedger items={business} total={calculated.monthlyBusinessTotal} />
         </Group>
       </div>
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeft, Printer } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -223,15 +223,38 @@ function Sheet({ first = false, children }: { first?: boolean; children: ReactNo
  * than being cut off.
  */
 function CoverFigure({ label, value, fit = false }: { label: string; value: string; fit?: boolean }) {
-  const longestWord = Math.max(1, ...value.split(/\s+/).map((word) => word.length));
-  const fitStyle = fit
-    ? { fontSize: `clamp(0.75rem, calc(100cqi / ${(longestWord * 0.9).toFixed(2)}), 1.5rem)` }
-    : undefined;
+  const textRef = useRef<HTMLParagraphElement>(null);
+  // Width of the longest word in ems, measured in the real font once it has loaded.
+  const [wordEms, setWordEms] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!fit) return;
+    let cancelled = false;
+    const measure = () => {
+      const el = textRef.current;
+      const ctx = document.createElement("canvas").getContext("2d");
+      if (!el || !ctx || cancelled) return;
+      const style = getComputedStyle(el);
+      ctx.font = `${style.fontWeight} 100px ${style.fontFamily}`;
+      const widest = Math.max(...value.split(/\s+/).map((word) => ctx.measureText(word).width), 1);
+      setWordEms(widest / 100);
+    };
+    measure();
+    document.fonts?.ready.then(measure);
+    return () => {
+      cancelled = true;
+    };
+  }, [fit, value]);
+
+  // The container width (100cqi) follows the box on screen and on paper, so one rule fits both.
+  const fitStyle =
+    fit && wordEms ? { fontSize: `clamp(0.75rem, calc(96cqi / ${wordEms.toFixed(3)}), 1.5rem)` } : undefined;
 
   return (
     <div className="rounded-xl border border-slate-200 px-4 py-4 [container-type:inline-size]">
       <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{label}</p>
       <p
+        ref={textRef}
         className={cn(
           "mt-1 font-serif text-2xl font-bold text-[#1a2744]",
           fit ? "leading-tight [overflow-wrap:anywhere]" : "truncate"

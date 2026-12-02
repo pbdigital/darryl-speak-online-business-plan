@@ -222,7 +222,8 @@ export function MantraWallpaper({ mantra }: MantraWallpaperProps) {
         ))}
       </div>
 
-      <div className="flex flex-col gap-6 md:flex-row md:items-start">
+      {/* Phone: preview beside the styles. Desktop: the wide preview sits above them. */}
+      <div className={`flex flex-col gap-6 ${format === "phone" ? "md:flex-row md:items-start" : ""}`}>
         {/* Preview */}
         <div className="flex-shrink-0">
           {format === "phone" ? (
@@ -245,7 +246,7 @@ export function MantraWallpaper({ mantra }: MantraWallpaperProps) {
               </div>
             </div>
           ) : (
-            <div className="relative mx-auto aspect-video w-full max-w-[340px] overflow-hidden rounded-lg shadow-xl ring-4 ring-slate-800 md:w-[320px]">
+            <div className="relative aspect-video w-full max-w-[520px] overflow-hidden rounded-lg shadow-xl ring-4 ring-slate-800">
               {/* The middle band of the phone background, as in the download */}
               <img
                 src={selectedOption?.src}
@@ -279,9 +280,9 @@ export function MantraWallpaper({ mantra }: MantraWallpaperProps) {
                 alt=""
                 className="absolute bottom-[7.6%] left-1/2 w-[12.5%] -translate-x-1/2"
               />
-              <div className="absolute inset-0 flex items-center justify-center px-12">
+              <div className="absolute inset-0 flex items-center justify-center px-16">
                 <span
-                  className="block text-center text-xl font-black uppercase italic leading-tight tracking-wide text-white [overflow-wrap:anywhere]"
+                  className="block text-center text-2xl font-black md:text-3xl uppercase italic leading-tight tracking-wide text-white [overflow-wrap:anywhere]"
                   style={{ textShadow: "0 2px 4px rgba(0,0,0,0.3)" }}
                 >
                   {mantra}
@@ -296,7 +297,7 @@ export function MantraWallpaper({ mantra }: MantraWallpaperProps) {
           <h4 className="mb-3 text-sm font-semibold text-slate-700">Choose your style:</h4>
 
           {/* Wallpaper Thumbnails */}
-          <div className="mb-6 grid grid-cols-6 gap-2">
+          <div className={`mb-6 grid grid-cols-6 gap-2 ${format === "desktop" ? "max-w-[360px]" : ""}`}>
             {WALLPAPER_OPTIONS.map((wallpaper) => (
               <button
                 key={wallpaper.id}
@@ -329,7 +330,7 @@ export function MantraWallpaper({ mantra }: MantraWallpaperProps) {
             type="button"
             onClick={handleDownload}
             disabled={isDownloading}
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#1E293B] to-[#0F172A] px-6 py-3 text-sm font-semibold text-white shadow-lg transition-all hover:shadow-xl disabled:opacity-50"
+            className="inline-flex items-center gap-2 whitespace-nowrap rounded-xl bg-gradient-to-r from-[#1E293B] to-[#0F172A] px-6 py-3 text-sm font-semibold text-white shadow-lg transition-all hover:shadow-xl disabled:opacity-50"
           >
             <Download className="h-4 w-4" />
             {isDownloading
