@@ -1,4 +1,5 @@
 import { getAdminUsers } from '@/lib/api/admin-users-server';
+import { Suspense } from 'react';
 import { UsersTable } from '@/components/admin/users-table';
 import { AdminUser } from '@/types/admin';
 import { Button } from '@/components/ui/button';
@@ -26,7 +27,9 @@ export default async function AdminUsersPage() {
         </Button>
       </div>
 
-      <UsersTable users={users} />
+      <Suspense>
+        <UsersTable users={users} />
+      </Suspense>
     </div>
   );
 }

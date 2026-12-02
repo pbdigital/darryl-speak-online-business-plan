@@ -12,8 +12,10 @@ import {
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { UserDetailActions } from '@/components/admin/user-detail-actions';
+import { BackToUsersLink } from '@/components/admin/back-to-users-link';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { formatAdminDate, formatAdminDateTime } from '@/lib/admin-dates';
 
 const SECTION_DISPLAY_NAMES: Record<string, string> = {
   reflection: 'Annual Reflection & Intention Setting',
@@ -30,26 +32,6 @@ const SECTION_ORDER = [
   'mindset',
   'accountability',
 ];
-
-function formatDate(dateString: string | null): string {
-  if (!dateString) return 'Never';
-  return new Date(dateString).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  });
-}
-
-function formatDateTime(dateString: string | null): string {
-  if (!dateString) return 'Never';
-  return new Date(dateString).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-  });
-}
 
 // Matches the Users list's Plan Progress, which counts a section once it has
 // saved answers. It doesn't judge whether every answer is filled in.
@@ -101,9 +83,7 @@ export default async function UserDetailPage({ params }: UserDetailPageProps) {
     <div className="space-y-6">
       {/* Back link */}
       <div>
-        <Button asChild variant="ghost" size="sm">
-          <Link href="/admin/users">&larr; Back to Users</Link>
-        </Button>
+        <BackToUsersLink />
       </div>
 
       {/* Page header */}
@@ -132,7 +112,7 @@ export default async function UserDetailPage({ params }: UserDetailPageProps) {
               </div>
               <div>
                 <dt className="text-sm font-medium text-gray-500">
-                  Auth Provider
+                  Signs In With
                 </dt>
                 <dd className="mt-1">
                   {user.auth_provider === 'wordpress' ? (
@@ -140,9 +120,7 @@ export default async function UserDetailPage({ params }: UserDetailPageProps) {
                       POWER AGENT&reg;
                     </Badge>
                   ) : (
-                    <Badge variant="outline">
-                      {user.auth_provider || 'Email'}
-                    </Badge>
+                    <Badge variant="outline">Email and password</Badge>
                   )}
                 </dd>
               </div>
@@ -159,11 +137,51 @@ export default async function UserDetailPage({ params }: UserDetailPageProps) {
                 </dd>
               </div>
               <div>
+                <dt className="text-sm font-medium text-gray-500">Plan</dt>
+                <dd className="mt-1">
+                  {user.account_type === 'free' ? (
+                    <Badge variant="outline">Free Business Plan</Badge>
+                  ) : (
+                    <Badge className="bg-blue-100 text-blue-800">
+                      POWER AGENT&reg; member
+                    </Badge>
+                  )}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-sm font-medium text-gray-500">
+                  Email Confirmed
+                </dt>
+                <dd className="mt-1 text-sm text-gray-900">
+                  {user.email_confirmed_at ? (
+                    formatAdminDate(user.email_confirmed_at)
+                  ) : (
+                    <Badge className="bg-amber-100 text-amber-800">
+                      Waiting for confirmation
+                    </Badge>
+                  )}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-sm font-medium text-gray-500">
+                  Plan Access
+                </dt>
+                <dd className="mt-1 text-sm text-gray-900">
+                  {user.locked_at ? (
+                    <Badge className="bg-red-100 text-red-800">
+                      Locked {formatAdminDate(user.locked_at)}
+                    </Badge>
+                  ) : (
+                    'Open'
+                  )}
+                </dd>
+              </div>
+              <div>
                 <dt className="text-sm font-medium text-gray-500">
                   Account Created
                 </dt>
                 <dd className="mt-1 text-sm text-gray-900">
-                  {formatDate(user.created_at)}
+                  {formatAdminDate(user.created_at)}
                 </dd>
               </div>
               <div>
@@ -171,7 +189,7 @@ export default async function UserDetailPage({ params }: UserDetailPageProps) {
                   Last Sign In
                 </dt>
                 <dd className="mt-1 text-sm text-gray-900">
-                  {formatDateTime(user.last_sign_in_at)}
+                  {formatAdminDateTime(user.last_sign_in_at, 'Never')}
                 </dd>
               </div>
             </dl>
@@ -189,6 +207,7 @@ export default async function UserDetailPage({ params }: UserDetailPageProps) {
               userName={userName}
               userEmail={user.email}
               authProvider={user.auth_provider}
+              emailConfirmed={Boolean(user.email_confirmed_at)}
             />
           </CardContent>
         </Card>
@@ -209,7 +228,7 @@ export default async function UserDetailPage({ params }: UserDetailPageProps) {
                 </Badge>
               )}
             </CardTitle>
-            {user.has_plan && (
+            {user.sections_completed > 0 && (
               <Button asChild variant="outline" size="sm">
                 <Link href={`/admin/users/${user.id}/plan`}>
                   View Full Plan
@@ -255,7 +274,7 @@ export default async function UserDetailPage({ params }: UserDetailPageProps) {
                         </TableCell>
                         <TableCell className="text-gray-500">
                           {section
-                            ? formatDateTime(section.updated_at)
+                            ? formatAdminDateTime(section.updated_at)
                             : '-'}
                         </TableCell>
                       </TableRow>

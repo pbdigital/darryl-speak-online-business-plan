@@ -1,40 +1,30 @@
-import { createClient } from '@/lib/supabase/server';
+import { getAdminUsers } from '@/lib/api/admin-users-server';
+import { formatAdminDate } from '@/lib/admin-dates';
+import type { AdminUser } from '@/types/admin';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import Link from 'next/link';
 
+// Counted from the same list as the Users page, so the numbers match it:
+// confirmed sign-ups only, with unconfirmed ones shown separately.
 async function getAdminStats() {
-  const supabase = await createClient();
+  let users: AdminUser[] = [];
+  try {
+    users = await getAdminUsers();
+  } catch (error) {
+    console.error('Error fetching admin stats:', error);
+  }
 
-  // Get total users count
-  const { count: totalUsers } = await supabase
-    .from('profiles')
-    .select('*', { count: 'exact', head: true });
-
-  // Get users signed up this week
-  const oneWeekAgo = new Date();
-  oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
-  const { count: usersThisWeek } = await supabase
-    .from('profiles')
-    .select('*', { count: 'exact', head: true })
-    .gte('created_at', oneWeekAgo.toISOString());
-
-  // Get total business plans
-  const { count: totalPlans } = await supabase
-    .from('business_plans')
-    .select('*', { count: 'exact', head: true });
-
-  // Get recent signups (last 5)
-  const { data: recentUsers } = await supabase
-    .from('profiles')
-    .select('id, first_name, last_name, created_at')
-    .order('created_at', { ascending: false })
-    .limit(5);
+  const confirmed = users.filter((user) => user.email_confirmed_at);
+  const oneWeekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
 
   return {
-    totalUsers: totalUsers ?? 0,
-    usersThisWeek: usersThisWeek ?? 0,
-    totalPlans: totalPlans ?? 0,
-    recentUsers: recentUsers ?? [],
+    totalUsers: confirmed.length,
+    waitingForConfirmation: users.length - confirmed.length,
+    usersThisWeek: confirmed.filter((user) => new Date(user.created_at).getTime() >= oneWeekAgo).length,
+    plansStarted: confirmed.filter((user) => user.sections_completed > 0).length,
+    recentUsers: [...confirmed]
+      .sort((a, b) => b.created_at.localeCompare(a.created_at))
+      .slice(0, 5),
   };
 }
 
@@ -55,11 +45,16 @@ export default async function AdminDashboardPage() {
         <Card>
           <CardHeader>
             <CardTitle className="text-sm font-medium text-gray-600">
-              Total Users
+              Confirmed Users
             </CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-3xl font-bold text-gray-900">{stats.totalUsers}</p>
+            {stats.waitingForConfirmation > 0 && (
+              <p className="text-sm text-gray-500 mt-1">
+                {stats.waitingForConfirmation} waiting for confirmation
+              </p>
+            )}
           </CardContent>
         </Card>
 
@@ -77,11 +72,12 @@ export default async function AdminDashboardPage() {
         <Card>
           <CardHeader>
             <CardTitle className="text-sm font-medium text-gray-600">
-              Business Plans
+              Plans Started
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold text-gray-900">{stats.totalPlans}</p>
+            <p className="text-3xl font-bold text-gray-900">{stats.plansStarted}</p>
+            <p className="text-sm text-gray-500 mt-1">At least one section saved</p>
           </CardContent>
         </Card>
       </div>
@@ -126,7 +122,7 @@ export default async function AdminDashboardPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Recent Signups</CardTitle>
+            <CardTitle>Recent Confirmed Signups</CardTitle>
           </CardHeader>
           <CardContent>
             {stats.recentUsers.length === 0 ? (
@@ -142,7 +138,7 @@ export default async function AdminDashboardPage() {
                           : 'Unnamed User'}
                       </p>
                       <p className="text-sm text-gray-600">
-                        {new Date(user.created_at).toLocaleDateString()}
+                        {formatAdminDate(user.created_at)}
                       </p>
                     </div>
                     <Link

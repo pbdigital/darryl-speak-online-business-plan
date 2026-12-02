@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import Script from 'next/script';
 
@@ -16,13 +16,31 @@ interface MetaPixelProps {
 export function MetaPixel({ pixelId }: MetaPixelProps) {
   const pathname = usePathname();
   const lastPathname = useRef(pathname);
+  const isAdmin = pathname.startsWith('/admin');
+  // The pixel script loads on the first public page of the visit. Admin pages
+  // aren't marketing traffic, and their addresses hold member IDs, so a visit
+  // that starts on an admin page loads nothing until it reaches a public one.
+  const [scriptPath, setScriptPath] = useState<string | null>(isAdmin ? null : pathname);
+  if (!isAdmin && scriptPath === null) setScriptPath(pathname);
+
+  // True once the script has loaded; its own PageView counts that first page.
+  const scriptLoaded = useRef(false);
 
   useEffect(() => {
+    if (scriptPath === null) return;
+    if (!scriptLoaded.current) {
+      scriptLoaded.current = true;
+      lastPathname.current = pathname;
+      return;
+    }
     // /register only redirects to the sign-up form, so it isn't a page view.
     if (lastPathname.current === pathname || pathname === '/register') return;
     lastPathname.current = pathname;
+    if (pathname.startsWith('/admin')) return;
     window.fbq?.('track', 'PageView');
-  }, [pathname]);
+  }, [pathname, scriptPath]);
+
+  if (scriptPath === null) return null;
 
   return (
     <>

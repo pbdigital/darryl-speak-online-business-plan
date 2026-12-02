@@ -71,6 +71,12 @@ export default async function AdminLayout({ children }: AdminLayoutProps) {
             </div>
           </div>
         </div>
+        <nav className="md:hidden flex items-center gap-5 overflow-x-auto px-4 pb-3 -mt-1 text-sm">
+          <Link href="/admin" className="text-gray-300 hover:text-white whitespace-nowrap">Overview</Link>
+          <Link href="/admin/users" className="text-gray-300 hover:text-white whitespace-nowrap">Users</Link>
+          <Link href="/admin/free-plan" className="text-gray-300 hover:text-white whitespace-nowrap">Free Plan</Link>
+          <Link href="/admin/team" className="text-gray-300 hover:text-white whitespace-nowrap">Admin Team</Link>
+        </nav>
       </header>
 
       {/* Main Content */}

@@ -18,6 +18,8 @@ interface UserDetailActionsProps {
   userName: string;
   userEmail: string | null;
   authProvider: string | null;
+  /** False until they click the link in the confirmation email. */
+  emailConfirmed: boolean;
 }
 
 export function UserDetailActions({
@@ -25,6 +27,7 @@ export function UserDetailActions({
   userName,
   userEmail,
   authProvider,
+  emailConfirmed,
 }: UserDetailActionsProps) {
   const [showResetDialog, setShowResetDialog] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -50,7 +53,14 @@ export function UserDetailActions({
 
   return (
     <div className="space-y-3">
-      {isSSO ? (
+      {!isSSO && !emailConfirmed ? (
+        <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg">
+          <p className="text-sm text-amber-800">
+            They haven&apos;t confirmed their email yet, so they can&apos;t sign
+            in and there&apos;s no password to reset.
+          </p>
+        </div>
+      ) : isSSO ? (
         <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
           <p className="text-sm text-blue-800">
             This user authenticates via POWER AGENT&reg; SSO. Their access is

@@ -14,6 +14,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { calculateMetrics } from '@/lib/calculations';
 import type { SectionOneData, Goal } from '@/stores/section-one-store';
+import { formatAdminDateTime } from '@/lib/admin-dates';
 import type {
   SectionTwoData,
   StrengthItem,
@@ -87,17 +88,6 @@ function formatNumber(value: number | null | undefined, decimals = 1): string {
 function formatPercent(value: number | null | undefined): string {
   if (value === null || value === undefined) return '-';
   return `${value}%`;
-}
-
-function formatDateTime(dateString: string | null): string {
-  if (!dateString) return '-';
-  return new Date(dateString).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-  });
 }
 
 // --- Display helpers ---
@@ -1197,7 +1187,7 @@ export default async function PlanViewPage({ params }: PlanViewPageProps) {
         </h1>
         {lastUpdated && (
           <p className="text-sm text-gray-500 mt-1">
-            Last updated {formatDateTime(lastUpdated)}
+            Last updated {formatAdminDateTime(lastUpdated)}
           </p>
         )}
       </div>

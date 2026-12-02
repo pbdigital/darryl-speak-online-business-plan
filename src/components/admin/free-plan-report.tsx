@@ -12,6 +12,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { COUNTDOWN_DAYS, freeDaysLeft } from '@/lib/free-access';
+import { formatAdminDate } from '@/lib/admin-dates';
 import type {
   FreePlanFunnel,
   FreePlanReport,
@@ -44,9 +45,6 @@ const PERIODS = [
 ] as const;
 
 type PeriodKey = (typeof PERIODS)[number]['key'];
-
-const formatDate = (value: string | null) =>
-  value ? new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : '-';
 
 const fullName = (user: FreePlanUser) =>
   `${user.first_name || ''} ${user.last_name || ''}`.trim();
@@ -249,7 +247,7 @@ export function FreePlanReportView({ report }: { report: FreePlanReport }) {
                   <TableRow key={user.id}>
                     <TableCell>{user.email || '-'}</TableCell>
                     <TableCell>{fullName(user) || '-'}</TableCell>
-                    <TableCell>{formatDate(user.signed_up_at)}</TableCell>
+                    <TableCell>{formatAdminDate(user.signed_up_at)}</TableCell>
                     <TableCell>{daysLeftLabel(user, now)}</TableCell>
                     <TableCell>
                       {user.sections ? (
@@ -271,7 +269,7 @@ export function FreePlanReportView({ report }: { report: FreePlanReport }) {
                         <Badge variant="outline">Free</Badge>
                       )}
                     </TableCell>
-                    <TableCell>{formatDate(user.last_sign_in_at)}</TableCell>
+                    <TableCell>{formatAdminDate(user.last_sign_in_at)}</TableCell>
                   </TableRow>
                 ))
               )}

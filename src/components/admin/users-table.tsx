@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useMemo, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useMemo, useCallback, useEffect } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import {
   Table,
   TableBody,
@@ -22,6 +22,9 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { AdminUser } from '@/types/admin';
 import { setUserPlanLock } from '@/lib/api/admin-users';
+import { formatAdminDate } from '@/lib/admin-dates';
+import { matchesCompletion } from '@/lib/admin-users-filter';
+import { ADMIN_USERS_QUERY_KEY } from '@/lib/admin-users-query';
 
 interface UsersTableProps {
   users: AdminUser[];
@@ -31,13 +34,76 @@ const PAGE_SIZE = 20;
 
 export function UsersTable({ users }: UsersTableProps) {
   const router = useRouter();
-  const [search, setSearch] = useState('');
-  const [authFilter, setAuthFilter] = useState<string>('all');
-  const [completionFilter, setCompletionFilter] = useState<string>('all');
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  // The search, filters and page live only in the address, so Back, refresh,
+  // the header's Users link and "Back to Users" on a member page always show
+  // exactly what the address says. replaceState updates useSearchParams
+  // without asking the server for the user list again.
+  const pick = (key: string, allowed: string[], fallback: string) => {
+    const value = searchParams.get(key);
+    return value && allowed.includes(value) ? value : fallback;
+  };
+  const search = searchParams.get('q') ?? '';
+  const authFilter = pick('provider', ['all', 'wordpress', 'email'], 'all');
+  const completionFilter = pick('status', ['all', 'not-started', 'in-progress', 'completed'], 'all');
   // Unconfirmed sign-ups can't open a plan and are mostly bots, so they are
   // hidden unless asked for.
-  const [emailFilter, setEmailFilter] = useState<string>('confirmed');
-  const [currentPage, setCurrentPage] = useState(1);
+  const emailFilter = pick('email', ['confirmed', 'unconfirmed', 'all'], 'confirmed');
+
+  // The box keeps its own text so the cursor stays put while the address
+  // catches up. It takes the address's text only when that changes from
+  // outside (Back, or the header's Users link).
+  const [searchDraft, setSearchDraft] = useState(search);
+  const [lastSearch, setLastSearch] = useState(search);
+  if (search !== lastSearch) {
+    setLastSearch(search);
+    if (search !== searchDraft) setSearchDraft(search);
+  }
+  const requestedPage = (() => {
+    const page = Number(searchParams.get('page'));
+    return Number.isInteger(page) && page > 1 ? page : 1;
+  })();
+
+  const updateView = useCallback(
+    (changes: Partial<Record<'q' | 'provider' | 'status' | 'email' | 'page', string>>) => {
+      const defaults: Record<string, string> = { q: '', provider: 'all', status: 'all', email: 'confirmed', page: '1' };
+      const params = new URLSearchParams(searchParams.toString());
+      // Any change other than paging starts again at page 1.
+      if (!('page' in changes)) params.delete('page');
+      for (const [key, value] of Object.entries(changes)) {
+        if (value === undefined || value === defaults[key]) params.delete(key);
+        else params.set(key, value);
+      }
+      const query = params.toString();
+      try {
+        sessionStorage.setItem(ADMIN_USERS_QUERY_KEY, query);
+      } catch {
+        // Private windows can block storage. The address still keeps the view.
+      }
+      window.history.replaceState(null, '', query ? `${pathname}?${query}` : pathname);
+    },
+    [pathname, searchParams]
+  );
+
+  // Write typed text to the address after React has painted it. Writing it
+  // inside the keystroke re-renders the box before its own update and sends
+  // the cursor to the end.
+  useEffect(() => {
+    if (searchDraft !== search) updateView({ q: searchDraft });
+    // Only the typed text should trigger this, not the address catching up.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchDraft]);
+
+  // Remember the view the admin is on, for "Back to Users".
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(ADMIN_USERS_QUERY_KEY, searchParams.toString());
+    } catch {
+      // Storage blocked: Back to Users falls back to the plain list.
+    }
+  }, [searchParams]);
+
   const [lockPendingId, setLockPendingId] = useState<string | null>(null);
   const [lockError, setLockError] = useState<string | null>(null);
 
@@ -64,23 +130,21 @@ export function UsersTable({ users }: UsersTableProps) {
       if (emailFilter === 'unconfirmed' && user.email_confirmed_at) return false;
 
       // Completion filter
-      if (completionFilter !== 'all') {
-        const completion = user.sections_completed / user.total_sections;
-        if (completionFilter === 'not-started' && user.has_plan) return false;
-        if (completionFilter === 'in-progress' && (completion === 0 || completion === 1)) return false;
-        if (completionFilter === 'completed' && completion !== 1) return false;
-      }
+      if (!matchesCompletion(user, completionFilter)) return false;
 
       return true;
     });
   }, [users, search, authFilter, completionFilter, emailFilter]);
+
+  const totalPages = Math.ceil(filteredUsers.length / PAGE_SIZE);
+  // A page number from an old link can be past the end once filters change.
+  const currentPage = Math.min(requestedPage, Math.max(1, totalPages));
 
   const paginatedUsers = useMemo(() => {
     const start = (currentPage - 1) * PAGE_SIZE;
     return filteredUsers.slice(start, start + PAGE_SIZE);
   }, [filteredUsers, currentPage]);
 
-  const totalPages = Math.ceil(filteredUsers.length / PAGE_SIZE);
 
   const handleRowClick = useCallback(
     (userId: string) => {
@@ -89,13 +153,10 @@ export function UsersTable({ users }: UsersTableProps) {
     [router]
   );
 
-  const formatDate = (dateString: string | null) => {
-    if (!dateString) return '-';
-    return new Date(dateString).toLocaleDateString();
-  };
+  const formatDate = (dateString: string | null) => formatAdminDate(dateString);
 
   const getCompletionBadge = (user: AdminUser) => {
-    if (!user.has_plan) {
+    if (!user.has_plan || user.sections_completed === 0) {
       return <Badge variant="outline">Not Started</Badge>;
     }
     const percentage = Math.round(
@@ -179,18 +240,16 @@ export function UsersTable({ users }: UsersTableProps) {
         <div className="flex-1">
           <Input
             placeholder="Search by name or email..."
-            value={search}
+            value={searchDraft}
             onChange={(e) => {
-              setSearch(e.target.value);
-              setCurrentPage(1);
+              setSearchDraft(e.target.value);
             }}
           />
         </div>
         <Select
           value={authFilter}
           onValueChange={(value) => {
-            setAuthFilter(value);
-            setCurrentPage(1);
+            updateView({ provider: value });
           }}
         >
           <SelectTrigger className="w-[180px]">
@@ -205,8 +264,7 @@ export function UsersTable({ users }: UsersTableProps) {
         <Select
           value={completionFilter}
           onValueChange={(value) => {
-            setCompletionFilter(value);
-            setCurrentPage(1);
+            updateView({ status: value });
           }}
         >
           <SelectTrigger className="w-[180px]">
@@ -222,8 +280,7 @@ export function UsersTable({ users }: UsersTableProps) {
         <Select
           value={emailFilter}
           onValueChange={(value) => {
-            setEmailFilter(value);
-            setCurrentPage(1);
+            updateView({ email: value });
           }}
         >
           <SelectTrigger className="w-[220px]">
@@ -306,7 +363,7 @@ export function UsersTable({ users }: UsersTableProps) {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+              onClick={() => updateView({ page: String(Math.max(1, currentPage - 1)) })}
               disabled={currentPage === 1}
             >
               Previous
@@ -314,7 +371,7 @@ export function UsersTable({ users }: UsersTableProps) {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+              onClick={() => updateView({ page: String(Math.min(totalPages, currentPage + 1)) })}
               disabled={currentPage === totalPages}
             >
               Next

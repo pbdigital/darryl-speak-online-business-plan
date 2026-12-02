@@ -14,6 +14,7 @@ import { Badge } from '@/components/ui/badge';
 import { AdminTeamMember } from '@/types/admin';
 import { GrantAdminDialog } from './grant-admin-dialog';
 import { RevokeAdminDialog } from './revoke-admin-dialog';
+import { formatAdminDate } from '@/lib/admin-dates';
 
 interface AdminTeamTableProps {
   admins: AdminTeamMember[];
@@ -24,11 +25,6 @@ interface AdminTeamTableProps {
 export function AdminTeamTable({ admins, currentUserId, allUsers }: AdminTeamTableProps) {
   const [showGrantDialog, setShowGrantDialog] = useState(false);
   const [revokeTarget, setRevokeTarget] = useState<AdminTeamMember | null>(null);
-
-  const formatDate = (dateString: string | null) => {
-    if (!dateString) return '-';
-    return new Date(dateString).toLocaleDateString();
-  };
 
   const getName = (admin: AdminTeamMember) => {
     if (admin.first_name || admin.last_name) {
@@ -85,7 +81,7 @@ export function AdminTeamTable({ admins, currentUserId, allUsers }: AdminTeamTab
                     )}
                   </TableCell>
                   <TableCell>{admin.email || '-'}</TableCell>
-                  <TableCell>{formatDate(admin.admin_granted_at)}</TableCell>
+                  <TableCell>{formatAdminDate(admin.admin_granted_at)}</TableCell>
                   <TableCell>{admin.granted_by_name || '-'}</TableCell>
                   <TableCell>
                     <Button
