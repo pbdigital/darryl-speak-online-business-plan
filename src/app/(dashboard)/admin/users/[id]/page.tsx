@@ -1,4 +1,4 @@
-import { getAdminUser } from '@/lib/api/admin-users-server';
+import { getAdminUser, isMissingUser } from '@/lib/api/admin-users-server';
 import { AdminUser, UserPlanSection } from '@/types/admin';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -51,32 +51,15 @@ function formatDateTime(dateString: string | null): string {
   });
 }
 
+// Matches the Users list's Plan Progress, which counts a section once it has
+// saved answers. It doesn't judge whether every answer is filled in.
 function getSectionStatus(section: UserPlanSection | undefined) {
-  if (!section) {
-    return { label: 'Not Started', variant: 'outline' as const };
-  }
-
-  const data = section.data;
+  const data = section?.data;
   const hasData =
-    data &&
-    typeof data === 'object' &&
-    Object.keys(data).length > 0;
-
-  if (!hasData) {
-    return { label: 'Not Started', variant: 'outline' as const };
-  }
-
-  // Check if all fields have values (simplified heuristic)
-  const values = Object.values(data);
-  const filledCount = values.filter(
-    (v) => v !== null && v !== undefined && v !== ''
-  ).length;
-
-  if (filledCount === values.length) {
-    return { label: 'Complete', variant: 'default' as const };
-  }
-
-  return { label: 'In Progress', variant: 'secondary' as const };
+    !!data && typeof data === 'object' && !Array.isArray(data) && Object.keys(data).length > 0;
+  return hasData
+    ? { label: 'Started', variant: 'default' as const }
+    : { label: 'Not Started', variant: 'outline' as const };
 }
 
 interface UserDetailPageProps {
@@ -93,7 +76,7 @@ export default async function UserDetailPage({ params }: UserDetailPageProps) {
     user = data.user;
     planSections = data.planSections ?? [];
   } catch (error) {
-    console.error('Error fetching admin user:', error);
+    if (!isMissingUser(error)) throw error;
   }
 
   if (!user) {
@@ -260,9 +243,9 @@ export default async function UserDetailPage({ params }: UserDetailPageProps) {
                           {SECTION_DISPLAY_NAMES[key]}
                         </TableCell>
                         <TableCell>
-                          {status.label === 'Complete' ? (
+                          {status.label === 'Started' ? (
                             <Badge className="bg-green-100 text-green-800">
-                              Complete
+                              Started
                             </Badge>
                           ) : (
                             <Badge variant={status.variant}>

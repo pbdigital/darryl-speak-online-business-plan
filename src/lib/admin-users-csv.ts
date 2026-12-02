@@ -37,7 +37,7 @@ export function buildAdminUsersCsv(users: AdminUser[]): string {
         user.email,
         user.account_type === 'free' ? 'Free' : 'POWER AGENT',
         user.auth_provider === 'wordpress' ? 'POWER AGENT login' : 'Email',
-        `${user.sections_completed}/${user.total_sections}`,
+        `${user.sections_completed} of ${user.total_sections}`,
         isoDate(user.created_at),
         isoDate(user.last_sign_in_at),
       ]

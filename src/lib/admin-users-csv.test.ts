@@ -53,7 +53,7 @@ test('the export lists confirmed sign-ups only', () => {
   assert.equal(lines.length, 2);
   assert.equal(
     lines[1],
-    '"Jane","Agent","jane@example.com","Free","Email","2/5","2026-12-01",""'
+    '"Jane","Agent","jane@example.com","Free","Email","2 of 5","2026-12-01",""'
   );
   assert.ok(!csv.includes('bot@example.com'));
 });

@@ -27,6 +27,18 @@ interface AdminUserDetailData {
   planSections?: UserPlanSection[];
 }
 
+/** An admin-users failure, with the HTTP status the Edge Function answered. */
+export class AdminUsersError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+  }
+}
+
+/** True when the member doesn't exist or the ID isn't valid, not when the service failed. */
+export function isMissingUser(error: unknown): boolean {
+  return error instanceof AdminUsersError && (error.status === 400 || error.status === 404);
+}
+
 async function requestAdminUsers<T>(query = ''): Promise<T> {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -42,7 +54,7 @@ async function requestAdminUsers<T>(query = ''): Promise<T> {
   } = await supabase.auth.getSession();
 
   if (sessionError || !session?.access_token) {
-    throw new Error('An authenticated admin session is required');
+    throw new AdminUsersError('An authenticated admin session is required', 401);
   }
 
   const response = await fetch(
@@ -76,7 +88,10 @@ async function requestAdminUsers<T>(query = ''): Promise<T> {
   }
 
   if (!response.ok || !payload.success || payload.data === null) {
-    throw new Error(payload.errors[0]?.message ?? 'Admin users request failed');
+    throw new AdminUsersError(
+      payload.errors[0]?.message ?? 'Admin users request failed',
+      response.status
+    );
   }
 
   return payload.data;

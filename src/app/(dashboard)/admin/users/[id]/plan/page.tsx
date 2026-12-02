@@ -1,4 +1,4 @@
-import { getAdminUser } from '@/lib/api/admin-users-server';
+import { getAdminUser, isMissingUser } from '@/lib/api/admin-users-server';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -59,7 +59,7 @@ async function getUserAndPlan(userId: string) {
       sections: (data.planSections ?? []) as PlanSection[],
     };
   } catch (error) {
-    console.error('Error fetching admin user plan:', error);
+    if (!isMissingUser(error)) throw error;
     return null;
   }
 }
