@@ -1,5 +1,5 @@
 import type { User } from 'jsr:@supabase/supabase-js@2';
-import { buildFreePlanReport } from './admin-free-plan-data.ts';
+import { buildFreePlanReport, isTestAccount } from './admin-free-plan-data.ts';
 import type { ProfileRow } from './admin-users-data.ts';
 
 function assertEquals(actual: unknown, expected: unknown): void {
@@ -60,6 +60,7 @@ Deno.test('counts the free plan funnel by sign-up window', () => {
       ],
       sections: [
         { id: 's1', business_plan_id: 'plan-a', section_key: 'swot', data: { x: 1 }, updated_at: '' },
+        { id: 's2', business_plan_id: 'plan-a', section_key: 'income-planning', data: { y: 1 }, updated_at: '' },
       ],
       events: [
         { user_id: 'a', event_key: 'signed_up', created_at: '2026-11-28T00:00:00.000Z' },
@@ -120,4 +121,56 @@ Deno.test('leaves out free sign-ups that never confirmed their email', () => {
 
   assertEquals(report.users.map((u) => u.id), ['old-confirmed']);
   assertEquals(report.funnel.all.signed_up, 1);
+});
+
+Deno.test('leaves out test and staff sign-ups', () => {
+  assertEquals(
+    [
+      'pbdigital.tester+bizplan10nov@gmail.com',
+      'someone@pbdigital.com.au',
+      'agent@example.test',
+      'sarah@darryldavisseminars.com',
+      'team@darrylspeaks.com',
+      'cornacchiosb+2027plantest@gmail.com',
+      'jane.agent@gmail.com',
+      'jane+listings@gmail.com',
+      'contest.winner@gmail.com',
+    ].map(isTestAccount),
+    [true, true, true, true, true, true, false, false, false]
+  );
+
+  const tester = { ...authUser('t'), email: 'pbdigital.tester+x@gmail.com', email_confirmed_at: '2026-11-01T00:00:00.000Z' } as unknown as User;
+  const report = buildFreePlanReport(
+    {
+      authUsers: [tester, { ...authUser('r'), email_confirmed_at: '2026-11-01T00:00:00.000Z' } as unknown as User],
+      profiles: [profile('t'), profile('r')],
+      plans: [],
+      sections: [],
+      events: [],
+    },
+    NOW
+  );
+  assertEquals(report.users.map((u) => u.id), ['r']);
+});
+
+Deno.test('counts a finished section only when this year\'s plan has answers for it', () => {
+  const report = buildFreePlanReport(
+    {
+      authUsers: ['a'].map(authUser),
+      profiles: [profile('a')],
+      plans: [{ id: 'plan-a', user_id: 'a', year: 2027 }],
+      sections: [
+        { id: 's1', business_plan_id: 'plan-a', section_key: 'reflection', data: { x: 1 }, updated_at: '' },
+        { id: 's2', business_plan_id: 'plan-a', section_key: 'swot', data: {}, updated_at: '' },
+      ],
+      events: [
+        { user_id: 'a', event_key: 'signed_up', created_at: '2026-11-28T00:00:00.000Z' },
+        { user_id: 'a', event_key: 'section_done:reflection', created_at: '2026-11-28T00:00:00.000Z' },
+        { user_id: 'a', event_key: 'section_done:swot', created_at: '2026-11-28T00:00:00.000Z' },
+      ],
+    },
+    NOW
+  );
+  assertEquals(report.users[0].sections, ['reflection']);
+  assertEquals(report.users[0].sections_done, 1);
 });
