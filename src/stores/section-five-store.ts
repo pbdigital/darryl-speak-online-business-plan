@@ -1,3 +1,4 @@
+import { completeTask, projectHasTasks } from "@/lib/project-matrix";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type {
@@ -130,8 +131,10 @@ interface SectionFiveStore {
   // Project Matrix actions
   updateProjectName: (index: number, value: string) => void;
   updateProjectTask: (projectIndex: number, taskIndex: number, value: string) => void;
-  /** Replaces one project's whole task list (ticking a task off, or undoing that). */
-  setProjectTasks: (projectIndex: number, tasks: string[]) => void;
+  /** Ticks a task off: it moves to the project's done list and the rest move up. */
+  tickOffTask: (projectIndex: number, taskIndex: number) => void;
+  /** Undoes the last tick-off on a project, putting its task list back as it was. */
+  undoTickOff: (projectIndex: number, tasksBefore: string[]) => void;
   clearProject: (index: number) => { name: string; tasks: string[] };
   restoreProject: (index: number, name: string, tasks: string[]) => void;
 
@@ -226,19 +229,45 @@ export const useSectionFiveStore = create<SectionFiveStore>()(
         });
       },
 
-      setProjectTasks: (projectIndex, tasks) => {
-        set((state) => ({
-          data: {
-            ...state.data,
-            projectMatrix: {
-              ...state.data.projectMatrix,
-              tasks: state.data.projectMatrix.tasks.map((project, pIdx) =>
-                pIdx === projectIndex ? [...tasks] : project
-              ),
+      tickOffTask: (projectIndex, taskIndex) => {
+        set((state) => {
+          const matrix = state.data.projectMatrix;
+          const before = matrix.tasks[projectIndex] ?? [];
+          const after = completeTask(before, taskIndex);
+          if (after === before) return state;
+          const completed = matrix.projectNames.map((_, i) => [...(matrix.completedTasks?.[i] ?? [])]);
+          completed[projectIndex].push(before[taskIndex].trim());
+          return {
+            data: {
+              ...state.data,
+              projectMatrix: {
+                ...matrix,
+                tasks: matrix.tasks.map((project, pIdx) => (pIdx === projectIndex ? after : project)),
+                completedTasks: completed,
+              },
             },
-          },
-          isDirty: true,
-        }));
+            isDirty: true,
+          };
+        });
+      },
+
+      undoTickOff: (projectIndex, tasksBefore) => {
+        set((state) => {
+          const matrix = state.data.projectMatrix;
+          const completed = matrix.projectNames.map((_, i) => [...(matrix.completedTasks?.[i] ?? [])]);
+          completed[projectIndex].pop();
+          return {
+            data: {
+              ...state.data,
+              projectMatrix: {
+                ...matrix,
+                tasks: matrix.tasks.map((project, pIdx) => (pIdx === projectIndex ? [...tasksBefore] : project)),
+                completedTasks: completed,
+              },
+            },
+            isDirty: true,
+          };
+        });
       },
 
       updateProjectTask: (projectIndex, taskIndex, value) => {
@@ -278,8 +307,12 @@ export const useSectionFiveStore = create<SectionFiveStore>()(
             data: {
               ...state.data,
               projectMatrix: {
+                ...state.data.projectMatrix,
                 projectNames: newProjectNames,
                 tasks: newTasks,
+                completedTasks: state.data.projectMatrix.completedTasks?.map((done, pIdx) =>
+                  pIdx === index ? [] : done
+                ),
               },
             },
             isDirty: true,
@@ -302,6 +335,7 @@ export const useSectionFiveStore = create<SectionFiveStore>()(
             data: {
               ...state.data,
               projectMatrix: {
+                ...state.data.projectMatrix,
                 projectNames: newProjectNames,
                 tasks: newTasks,
               },
@@ -516,10 +550,7 @@ export const useSectionFiveStore = create<SectionFiveStore>()(
         const totalRequirements = 13;
 
         // At least 1 project with at least 1 task
-        const hasProject = data.projectMatrix.projectNames.some((name, idx) => {
-          if (!name.trim()) return false;
-          return data.projectMatrix.tasks[idx].some((task) => task.trim());
-        });
+        const hasProject = data.projectMatrix.projectNames.some((_, idx) => projectHasTasks(data.projectMatrix, idx));
         if (hasProject) filled++;
 
         // At least 1 current resource
@@ -682,10 +713,7 @@ export const useSectionFiveStore = create<SectionFiveStore>()(
 
         switch (step) {
           case 1: // Project Matrix - at least 1 project with 1 task
-            return data.projectMatrix.projectNames.some((name, idx) => {
-              if (!name.trim()) return false;
-              return data.projectMatrix.tasks[idx].some((task) => task.trim());
-            });
+            return data.projectMatrix.projectNames.some((_, idx) => projectHasTasks(data.projectMatrix, idx));
           case 2: // Resources - at least 1 current + 1 needed
             return data.currentResources.some((r) => r.trim()) && data.neededResources.some((r) => r.trim());
           case 3: // Ideal Client - at least 1 client profile with name + 1 other field
@@ -747,10 +775,7 @@ export const useSectionFiveStore = create<SectionFiveStore>()(
 
         switch (step) {
           case 1:
-            const hasProject = data.projectMatrix.projectNames.some((name, idx) => {
-              if (!name.trim()) return false;
-              return data.projectMatrix.tasks[idx].some((task) => task.trim());
-            });
+            const hasProject = data.projectMatrix.projectNames.some((_, idx) => projectHasTasks(data.projectMatrix, idx));
             if (!hasProject) {
               missing.push("At least one project with one task");
             }

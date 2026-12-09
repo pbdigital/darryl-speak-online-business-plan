@@ -3,7 +3,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { completeTask } from "@/lib/project-matrix";
 
 interface TaskCellProps {
   value: string;
@@ -52,8 +51,10 @@ interface ProjectMatrixGridProps {
   tasks: string[][];
   onProjectNameChange: (index: number, value: string) => void;
   onTaskChange: (projectIndex: number, taskIndex: number, value: string) => void;
-  /** Replaces a project's task list. Turns on ticking tasks off when given. */
-  onSetProjectTasks?: (projectIndex: number, tasks: string[]) => void;
+  /** Ticks a task off. Turns on the tick buttons when given. */
+  onTickOff?: (projectIndex: number, taskIndex: number) => void;
+  /** Puts a project's tasks back as they were before the last tick-off. */
+  onUndoTickOff?: (projectIndex: number, tasksBefore: string[]) => void;
   className?: string;
 }
 
@@ -71,7 +72,8 @@ export function ProjectMatrixGrid({
   tasks,
   onProjectNameChange,
   onTaskChange,
-  onSetProjectTasks,
+  onTickOff,
+  onUndoTickOff,
   className,
 }: ProjectMatrixGridProps) {
   const [focusedCell, setFocusedCell] = useState<string | null>(null);
@@ -84,17 +86,16 @@ export function ProjectMatrixGrid({
   }, [ticked]);
 
   const tickOff = (projectIndex: number, taskIndex: number) => {
-    if (!onSetProjectTasks) return;
-    const before = Array.from({ length: 6 }, (_, i) => tasks[projectIndex]?.[i] ?? "");
-    const after = completeTask(before, taskIndex);
-    if (after === before) return;
-    onSetProjectTasks(projectIndex, after);
+    if (!onTickOff) return;
+    const before = [...(tasks[projectIndex] ?? [])];
+    if (!before[taskIndex]?.trim()) return;
+    onTickOff(projectIndex, taskIndex);
     setTicked({ projectIndex, text: before[taskIndex].trim(), before });
   };
 
   const undo = () => {
-    if (!ticked || !onSetProjectTasks) return;
-    onSetProjectTasks(ticked.projectIndex, ticked.before);
+    if (!ticked || !onUndoTickOff) return;
+    onUndoTickOff(ticked.projectIndex, ticked.before);
     setTicked(null);
   };
 
@@ -158,10 +159,10 @@ export function ProjectMatrixGrid({
                         className={cn(
                           focusedCell === cellId && "bg-[#e8f4f8]/50",
                           taskValue.trim() && "border-l-2 border-l-slate-400",
-                          onSetProjectTasks && taskValue.trim() && "pr-9"
+                          onTickOff && taskValue.trim() && "pr-9"
                         )}
                       />
-                      {onSetProjectTasks && taskValue.trim() && (
+                      {onTickOff && taskValue.trim() && (
                         <button
                           type="button"
                           onClick={() => tickOff(projectIndex, taskIndex)}
@@ -201,7 +202,7 @@ export function ProjectMatrixGrid({
       {/* Helper text */}
       <p className="mt-3 text-center text-xs text-slate-400">
         Tip: Work across the top row first, completing one task from each project daily.
-        {onSetProjectTasks && " Tick a task when it's done and the rest move up."}
+        {onTickOff && " Tick a task when it's done and the rest move up."}
       </p>
     </div>
   );

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { completeTask } from "./project-matrix.ts";
+import { completeTask, projectHasTasks } from "./project-matrix.ts";
 
 test("ticking the top task moves the rest up and opens a blank line at the bottom", () => {
   assert.deepEqual(completeTask(["a", "b", "c", "d", "e", "f"], 0), ["b", "c", "d", "e", "f", ""]);
@@ -25,4 +25,15 @@ test("the original list is not changed", () => {
   const tasks = ["a", "b", "", "", "", ""];
   completeTask(tasks, 0);
   assert.deepEqual(tasks, ["a", "b", "", "", "", ""]);
+});
+
+test("a project whose tasks are all ticked off still counts as having tasks", () => {
+  const matrix = { projectNames: ["Listings", ""], tasks: [["", "", ""], ["x"]], completedTasks: [["Call expireds"], []] };
+  assert.equal(projectHasTasks(matrix, 0), true);
+});
+
+test("a project needs a name, and older plans without a done list still work", () => {
+  assert.equal(projectHasTasks({ projectNames: ["", "B"], tasks: [["a"], [""]] }, 0), false);
+  assert.equal(projectHasTasks({ projectNames: ["A"], tasks: [["a"]] }, 0), true);
+  assert.equal(projectHasTasks({ projectNames: ["A"], tasks: [[" "]] }, 0), false);
 });

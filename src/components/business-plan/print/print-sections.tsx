@@ -378,7 +378,11 @@ export function MindsetPrint({ data }: { data: MindsetSection }) {
 
 export function AccountabilityPrint({ data, year }: { data: AccountabilitySection; year: number }) {
   const projects = (data.projectMatrix?.projectNames ?? [])
-    .map((name, i) => ({ name, tasks: (data.projectMatrix.tasks?.[i] ?? []).filter(hasText) }))
+    .map((name, i) => ({
+      name,
+      tasks: (data.projectMatrix.tasks?.[i] ?? []).filter(hasText),
+      done: (data.projectMatrix.completedTasks?.[i] ?? []).filter(hasText),
+    }))
     .filter((p) => hasText(p.name));
   const clients = (data.idealClients ?? []).filter((c) => hasText(c.name));
   const prospecting = (data.prospectingActivities ?? []).filter((a) => hasText(a.activity));
@@ -406,6 +410,16 @@ export function AccountabilityPrint({ data, year }: { data: AccountabilitySectio
                     </li>
                   ))}
                 </ol>
+                {project.done.length > 0 && (
+                  <ul className="space-y-1 border-t border-slate-100 px-3 py-2 text-[12px] text-slate-500">
+                    {project.done.map((task, t) => (
+                      <li key={t}>
+                        <span aria-hidden>✓ </span>
+                        <span className="line-through">{task}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
             ))}
           </div>

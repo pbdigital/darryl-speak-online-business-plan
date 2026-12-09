@@ -148,6 +148,8 @@ export interface MindsetSection {
 export interface ProjectMatrixData {
   projectNames: string[]; // 5 project column names
   tasks: string[][]; // 5 projects × 6 tasks = string[5][6]
+  /** Tasks ticked off as done, per project, oldest first. Missing on older plans. */
+  completedTasks?: string[][];
 }
 
 export interface IdealClientProfile {

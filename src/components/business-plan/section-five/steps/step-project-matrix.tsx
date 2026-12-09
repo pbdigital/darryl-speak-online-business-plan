@@ -15,7 +15,8 @@ export function StepProjectMatrix() {
   const projectMatrix = useSectionFiveStore((state) => state.data.projectMatrix);
   const updateProjectName = useSectionFiveStore((state) => state.updateProjectName);
   const updateProjectTask = useSectionFiveStore((state) => state.updateProjectTask);
-  const setProjectTasks = useSectionFiveStore((state) => state.setProjectTasks);
+  const tickOffTask = useSectionFiveStore((state) => state.tickOffTask);
+  const undoTickOff = useSectionFiveStore((state) => state.undoTickOff);
 
   return (
     <StepContainer wide>
@@ -93,7 +94,8 @@ export function StepProjectMatrix() {
           tasks={projectMatrix.tasks}
           onProjectNameChange={updateProjectName}
           onTaskChange={updateProjectTask}
-          onSetProjectTasks={setProjectTasks}
+          onTickOff={tickOffTask}
+          onUndoTickOff={undoTickOff}
         />
       </div>
 
