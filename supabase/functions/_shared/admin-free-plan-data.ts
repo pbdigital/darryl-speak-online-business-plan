@@ -27,6 +27,22 @@ export type FreePlanSectionKey = (typeof FREE_PLAN_SECTIONS)[number];
 export type FreePlanSectionCounts = Record<FreePlanSectionKey, number>;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+/**
+ * Test and staff sign-ups, left out of the report (Paul, 10 Dec 2026):
+ * PB Digital testers, example.test addresses, DDS staff addresses, and any
+ * plus-address tagged as a test (like name+2027plantest@gmail.com).
+ */
+export function isTestAccount(email: string | null | undefined): boolean {
+  const value = (email ?? '').toLowerCase();
+  if (!value) return false;
+  const [local = '', domain = ''] = value.split('@');
+  if (local.includes('pbdigital') || domain.includes('pbdigital')) return true;
+  if (domain === 'example.test' || domain.endsWith('.example.test')) return true;
+  if (domain === 'darrylspeaks.com' || domain === 'darryldavisseminars.com') return true;
+  const plus = local.split('+')[1] ?? '';
+  return plus.includes('test');
+}
+
 export interface PlanEventRow {
   user_id: string;
   event_key: string;
@@ -136,6 +152,9 @@ function countFunnel(users: CohortUser[]): FreePlanFunnel {
  * before events existed). Sign-ups that never confirmed are left out: nobody
  * can open the plan without confirming, and bots sign up with other people's
  * emails and never confirm.
+ * Test and staff sign-ups (isTestAccount) are left out too.
+ * A section counts as finished only if this year's plan has saved answers
+ * for it, matching the Users page.
  * Admins are left out: they are staff, and making someone an admin makes
  * them a member, which would otherwise count as a POWER AGENT sign-up.
  * "Became member" means a cohort user whose account is now a member.
@@ -162,6 +181,15 @@ export function buildFreePlanReport(
       .filter((section) => hasCompletedData(section.data))
       .map((section) => section.business_plan_id)
   );
+  // Sections with saved answers, per plan: what the Users page counts.
+  const savedSectionsByPlan = new Map<string, Set<string>>();
+  input.sections
+    .filter((section) => hasCompletedData(section.data))
+    .forEach((section) => {
+      const keys = savedSectionsByPlan.get(section.business_plan_id) ?? new Set<string>();
+      keys.add(section.section_key);
+      savedSectionsByPlan.set(section.business_plan_id, keys);
+    });
 
   const cohort: CohortUser[] = [];
 
@@ -174,12 +202,17 @@ export function buildFreePlanReport(
     }
     // Admins are DDS and PB Digital staff, not agents trying the plan.
     if (profile?.is_admin) return;
+    if (isTestAccount(authUser.email)) return;
 
     const planId = currentPlanByUser.get(authUser.id);
-    const sectionsDone = Array.from(events.keys()).filter((key) =>
-      key.startsWith('section_done:')
-    ).length;
-    const sections = FREE_PLAN_SECTIONS.filter((key) => events.has(`section_done:${key}`));
+    // A section counts as done when it was finished (its section_done event)
+    // and this year's plan still has saved answers for it, so this page never
+    // shows progress where the Users page says Not Started.
+    const saved = (planId && savedSectionsByPlan.get(planId)) || new Set<string>();
+    const sections = FREE_PLAN_SECTIONS.filter(
+      (key) => events.has(`section_done:${key}`) && saved.has(key)
+    );
+    const sectionsDone = sections.length;
 
     cohort.push({
       id: authUser.id,
@@ -194,7 +227,7 @@ export function buildFreePlanReport(
       joined: profile?.account_type === 'member',
       last_sign_in_at: authUser.last_sign_in_at ?? null,
       started: !!planId && startedPlanIds.has(planId),
-      finished_section_3: events.has('section_done:income-planning'),
+      finished_section_3: sections.includes('income-planning'),
       finished_plan: events.has('plan_done'),
     });
   });
