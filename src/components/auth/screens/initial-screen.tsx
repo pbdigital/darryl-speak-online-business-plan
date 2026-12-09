@@ -40,25 +40,9 @@ export function InitialScreen({
         </div>
       )}
 
-      {/* SSO Button */}
-      <div className="space-y-3">
-        <p className="text-center text-sm font-medium text-gray-700">
-          POWER AGENT® members
-        </p>
-        <SsoButton
-          provider="power-agent"
-          onClick={() => {
-            clearError();
-            onPowerAgentSso?.();
-          }}
-          disabled={!onPowerAgentSso}
-        />
-      </div>
-
-      <AuthDivider text="Not a member?" />
-
-      {/* Free plan */}
-      <div className="space-y-3">
+      {/* New here */}
+      <div className="space-y-2">
+        <p className="text-center text-sm font-medium text-gray-700">New here?</p>
         <Button
           type="button"
           size="xl"
@@ -70,22 +54,43 @@ export function InitialScreen({
         >
           Start your free plan
         </Button>
-        <p className="text-center text-sm text-gray-500">
-          Free for 30 days.
+        <p className="text-center text-xs text-gray-500">Free for 30 days.</p>
+      </div>
+
+      {/* Coming back to a plan */}
+      <div className="space-y-2">
+        <p className="text-center text-sm font-medium text-gray-700">
+          Already started your plan?
         </p>
-        <p className="text-center text-sm text-gray-600">
-          Already started one?{' '}
-          <button
-            type="button"
-            onClick={() => {
-              clearError();
-              onEmailLogin();
-            }}
-            className="font-medium text-gray-900 hover:underline"
-          >
-            Log in with email
-          </button>
+        <Button
+          type="button"
+          variant="outline"
+          size="xl"
+          className="w-full border-gray-300 text-gray-900"
+          onClick={() => {
+            clearError();
+            onEmailLogin();
+          }}
+        >
+          Log in with email
+        </Button>
+      </div>
+
+      <AuthDivider text="or" />
+
+      {/* POWER AGENT members */}
+      <div className="space-y-2">
+        <p className="text-center text-sm font-medium text-gray-700">
+          POWER AGENT® member?
         </p>
+        <SsoButton
+          provider="power-agent"
+          onClick={() => {
+            clearError();
+            onPowerAgentSso?.();
+          }}
+          disabled={!onPowerAgentSso}
+        />
       </div>
 
       <AuthFooter className="pt-6" />
