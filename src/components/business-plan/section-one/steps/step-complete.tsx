@@ -158,7 +158,7 @@ function SectionCompleteView({
             <Trophy className="h-4 w-4" /> Your Reflection Summary
           </h3>
         </div>
-        <div className="grid gap-6 p-8 md:grid-cols-3">
+        <div className={`grid gap-6 p-8 ${timeSpent > 0 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#e8f4f8]">
               <FileText className="h-5 w-5 text-[#1a2744]" />
@@ -168,17 +168,19 @@ function SectionCompleteView({
               <div className="text-xs text-slate-500">Questions Answered</div>
             </div>
           </div>
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#e8f4f8]">
-              <Clock className="h-5 w-5 text-[#1a2744]" />
-            </div>
-            <div>
-              <div className="text-2xl font-bold text-slate-900">
-                {timeSpent > 0 ? `~${timeSpent}` : "—"}
+          {timeSpent > 0 && (
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#e8f4f8]">
+                <Clock className="h-5 w-5 text-[#1a2744]" />
               </div>
-              <div className="text-xs text-slate-500">Minutes Invested</div>
+              <div>
+                <div className="text-2xl font-bold text-slate-900">
+                  ~{timeSpent}
+                </div>
+                <div className="text-xs text-slate-500">Minutes Invested</div>
+              </div>
             </div>
-          </div>
+          )}
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#e8f4f8]">
               <CheckCircle2 className="h-5 w-5 text-[#1a2744]" />
