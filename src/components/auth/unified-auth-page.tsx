@@ -14,6 +14,7 @@ export function UnifiedAuthPage() {
     const errorParam = searchParams.get('error');
     return errorParam ? decodeURIComponent(errorParam) : null;
   });
+  const [loginEmail, setLoginEmail] = useState('');
   const [screen, setScreen] = useState<Screen>(
     searchParams.get('mode') === 'signup' ? 'signup' : 'initial'
   );
@@ -58,10 +59,14 @@ export function UnifiedAuthPage() {
               <SignupScreen
                 onBack={() => setScreen('initial')}
                 onPowerAgentSso={handlePowerAgentSso}
+                onLogin={(email) => {
+                  setLoginEmail(email);
+                  setScreen('login');
+                }}
               />
             )}
             {screen === 'login' && (
-              <LoginScreen onBack={() => setScreen('initial')} />
+              <LoginScreen email={loginEmail} onBack={() => setScreen('initial')} />
             )}
             {screen === 'initial' && (
               <InitialScreen

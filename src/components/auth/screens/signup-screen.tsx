@@ -42,13 +42,16 @@ interface SignupScreenProps {
   email?: string;
   onBack: () => void;
   onPowerAgentSso?: () => void;
+  /** Opens the log-in screen with this email filled in. */
+  onLogin?: (email: string) => void;
 }
 
-export function SignupScreen({ email = '', onBack, onPowerAgentSso }: SignupScreenProps) {
+export function SignupScreen({ email = '', onBack, onPowerAgentSso, onLogin }: SignupScreenProps) {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sentTo, setSentTo] = useState<string | null>(null);
+  const [existingEmail, setExistingEmail] = useState<string | null>(null);
   const botCheck = useBotCheck();
 
   const form = useForm<SignupFormValues>({
@@ -100,9 +103,17 @@ export function SignupScreen({ email = '', onBack, onPowerAgentSso }: SignupScre
       trackMetaEvent('CompleteRegistration', metaEventId);
     }
 
-    // With email confirmation on there is no session yet. Supabase answers
-    // the same way whether or not the email already has an account, so this
-    // screen never reveals who has signed up.
+    // An email that already has a confirmed account comes back with no
+    // identities and no email is sent, so "check your email" would leave them
+    // waiting. Supabase's answer already shows this to the browser, so saying
+    // it on screen gives nothing away, and it sends them to log in instead.
+    if (signUpData.user && !signUpData.user.identities?.length && !signUpData.session) {
+      setExistingEmail(data.email);
+      setIsLoading(false);
+      return;
+    }
+
+    // A new account has no session until the email is confirmed.
     if (!signUpData.session) {
       setSentTo(data.email);
       setIsLoading(false);
@@ -111,6 +122,43 @@ export function SignupScreen({ email = '', onBack, onPowerAgentSso }: SignupScre
 
     router.push('/plan');
     router.refresh();
+  }
+
+  if (existingEmail) {
+    return (
+      <div className="space-y-6">
+        <AuthHeader
+          title="You already have a plan"
+          showBackButton
+          onBack={() => setExistingEmail(null)}
+        />
+        <div className="space-y-3 text-center text-sm text-gray-600">
+          <p>
+            <span className="font-medium text-gray-900">{existingEmail}</span> already has a
+            plan with us. Log in to pick up where you left off.
+          </p>
+        </div>
+        <div className="space-y-3">
+          {onLogin && (
+            <Button type="button" size="xl" className="w-full" onClick={() => onLogin(existingEmail)}>
+              Log in with email
+            </Button>
+          )}
+          {onPowerAgentSso && (
+            <p className="text-center text-sm text-gray-600">
+              POWER AGENT® member?{' '}
+              <button
+                type="button"
+                onClick={onPowerAgentSso}
+                className="font-medium text-gray-900 hover:underline"
+              >
+                Continue with POWER AGENT®
+              </button>
+            </p>
+          )}
+        </div>
+      </div>
+    );
   }
 
   if (sentTo) {
