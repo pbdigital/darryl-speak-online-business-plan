@@ -1,16 +1,22 @@
 "use client";
 
+import { Plus, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { GoalItem } from "@/types/business-plan";
+import type { GoalItem, GoalList } from "@/types/business-plan";
 
 interface GoalTableProps {
   goals: GoalItem[];
-  category: "familyGoals" | "financialGoals" | "personalGoals" | "businessGoals";
+  category: GoalList;
   onUpdate: (
     index: number,
     field: "name" | "amount",
     value: string | number | null
   ) => void;
+  /** Adds a blank goal line; hidden when not given */
+  onAdd?: () => void;
+  onRemove?: (index: number) => void;
+  /** False once the agent has added as many lines as allowed */
+  canAdd?: boolean;
   title: string;
   description?: string;
   className?: string;
@@ -28,6 +34,9 @@ const formatCurrency = (value: number): string => {
 export function GoalTable({
   goals,
   onUpdate,
+  onAdd,
+  onRemove,
+  canAdd = true,
   title,
   description,
   className,
@@ -90,13 +99,26 @@ export function GoalTable({
                 )}
               >
                 <td className="px-4 py-2">
-                  <input
-                    type="text"
-                    className="w-full rounded-lg border border-transparent bg-transparent px-2 py-1.5 text-sm font-medium text-slate-800 outline-none transition-all hover:border-slate-200 focus:border-[#1a2744] focus:bg-white"
-                    placeholder={`Goal ${index + 1}`}
-                    value={goal.name}
-                    onChange={(e) => handleNameChange(index, e)}
-                  />
+                  <div className="flex items-center gap-1">
+                    {goal.custom && onRemove && (
+                      <button
+                        type="button"
+                        onClick={() => onRemove(index)}
+                        aria-label={`Remove ${goal.name || "this goal"}`}
+                        title="Remove"
+                        className="-ml-2 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                    <input
+                      type="text"
+                      className="w-full min-w-0 rounded-lg border border-transparent bg-transparent px-2 py-1.5 text-sm font-medium text-slate-800 outline-none transition-all hover:border-slate-200 focus:border-[#1a2744] focus:bg-white"
+                      placeholder={`Goal ${index + 1}`}
+                      value={goal.name}
+                      onChange={(e) => handleNameChange(index, e)}
+                    />
+                  </div>
                 </td>
                 <td className="px-4 py-2">
                   <div className="flex items-center justify-end">
@@ -114,6 +136,22 @@ export function GoalTable({
               </tr>
             ))}
           </tbody>
+          {onAdd && canAdd && (
+            <tbody>
+              <tr className="border-b border-slate-100">
+                <td colSpan={2} className="px-4 py-2">
+                  <button
+                    type="button"
+                    onClick={onAdd}
+                    className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-semibold text-[#1a2744] hover:bg-slate-100"
+                  >
+                    <Plus className="h-4 w-4" />
+                    Add another goal
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          )}
           <tfoot>
             <tr className="bg-[#e8f4f8]">
               <td className="px-4 py-3 text-xs font-bold uppercase tracking-wide text-slate-600">

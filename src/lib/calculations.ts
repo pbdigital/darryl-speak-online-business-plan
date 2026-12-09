@@ -22,7 +22,7 @@ export function calculateMetrics(
   const combinedMonthlyTotal = monthlyPersonalTotal + monthlyBusinessTotal;
   const annualExpenses = combinedMonthlyTotal * 12;
 
-  // Part 3B: Calculate manifest goals total
+  // Part 3B: Calculate the Next Level Goals total
   const manifestGoalsTotal =
     sumAmounts(incomePlanning.familyGoals) +
     sumAmounts(incomePlanning.financialGoals) +

@@ -489,7 +489,7 @@ function IncomePlanningSection_View({
 
   const keyMetrics: { label: string; value: number; format: 'currency' | 'number' }[] = [
     { label: 'Annual Expenses', value: calculated.annualExpenses, format: 'currency' },
-    { label: 'Manifest Goals Total', value: calculated.manifestGoalsTotal, format: 'currency' },
+    { label: 'Next Level Goals Total', value: calculated.manifestGoalsTotal, format: 'currency' },
     { label: 'Target Take-Home Income', value: calculated.targetTakeHomeIncome, format: 'currency' },
     { label: 'Annual Taxable Income Needed', value: calculated.annualTaxableIncomeNeeded, format: 'currency' },
     // Same rule as the agent's own Section 3 and printed plan: with a broker
@@ -588,10 +588,10 @@ function IncomePlanningSection_View({
           )}
         </div>
 
-        {/* Manifest Goals */}
+        {/* Next Level Goals */}
         <div>
           <h3 className="text-sm font-semibold text-gray-700 mb-2">
-            Manifest List
+            Next Level Goals
           </h3>
           {goalCategories.map((cat) => {
             const goals = (data[cat.key] ?? []) as GoalItem[];

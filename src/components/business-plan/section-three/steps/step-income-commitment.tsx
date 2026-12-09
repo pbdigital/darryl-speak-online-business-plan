@@ -108,7 +108,7 @@ export function StepIncomeCommitment() {
               </tr>
               <tr className="border-b border-slate-100 bg-slate-50/50">
                 <td className="px-4 py-3 text-sm text-slate-600">
-                  Manifest Goals Total
+                  Next Level Goals Total
                 </td>
                 <td className="px-4 py-3 text-right text-sm font-bold text-slate-900">
                   {new Intl.NumberFormat("en-US", {

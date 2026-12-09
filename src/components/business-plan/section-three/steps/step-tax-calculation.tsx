@@ -40,7 +40,7 @@ export function StepTaxCalculation() {
               helpText="From Part 3A"
             />
             <CalculatedField
-              label="Manifest Goals Total"
+              label="Next Level Goals Total"
               value={calculated.manifestGoalsTotal}
               format="currency"
               helpText="From Part 3B"
@@ -51,7 +51,7 @@ export function StepTaxCalculation() {
             value={calculated.targetTakeHomeIncome}
             format="currency"
             highlight
-            helpText="Annual Expenses + Manifest Goals"
+            helpText="Annual Expenses + Next Level Goals"
           />
         </div>
       </div>

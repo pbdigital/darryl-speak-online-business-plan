@@ -279,7 +279,7 @@ export function IncomePlanningPrint({
         </Group>
       </div>
 
-      <Group title="My manifest list">
+      <Group title="My next level goals">
         <div className="grid grid-cols-2 gap-x-8 gap-y-4">
           {MANIFEST_CATEGORIES.map(({ key, label }) => {
             const goals = data[key].filter((g) => hasText(g.name) || g.amount !== null);
@@ -295,14 +295,14 @@ export function IncomePlanningPrint({
             );
           })}
         </div>
-        <Row strong label="Manifest list total" value={formatCurrency(calculated.manifestGoalsTotal)} />
+        <Row strong label="Next level goals total" value={formatCurrency(calculated.manifestGoalsTotal)} />
       </Group>
 
       <div className="grid grid-cols-2 gap-8">
         <Group title="From take-home to commission">
           <div className="break-inside-avoid">
             <Row label="Annual expenses" value={formatCurrency(calculated.annualExpenses)} />
-            <Row label="Manifest list" value={formatCurrency(calculated.manifestGoalsTotal)} />
+            <Row label="Next level goals" value={formatCurrency(calculated.manifestGoalsTotal)} />
             <Row strong label="Take-home income needed" value={formatCurrency(calculated.targetTakeHomeIncome)} />
             <Row label="Estimated tax rate" value={percent(data.estimatedTaxRate)} />
             <Row strong label="Income needed before tax" value={formatCurrency(calculated.annualTaxableIncomeNeeded)} />

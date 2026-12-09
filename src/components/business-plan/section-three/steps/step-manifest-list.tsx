@@ -1,21 +1,24 @@
 "use client";
 
 import { Sparkles } from "lucide-react";
-import { useBusinessPlanStore } from "@/stores/business-plan-store";
+import { MAX_CUSTOM_GOALS, useBusinessPlanStore } from "@/stores/business-plan-store";
+import type { GoalList } from "@/types/business-plan";
 import { StepContainer, StepHeader, DarrylTip, UpNextFooter } from "@/components/business-plan/ui";
 import { GoalTable } from "../ui/goal-table";
 import { SummaryCard } from "../ui/summary-card";
 import { CURRENT_PLAN_YEAR } from "@/lib/constants";
 
 export function StepManifestList() {
-  const { incomePlanning, calculated, updateGoal } = useBusinessPlanStore();
+  const { incomePlanning, calculated, updateGoal, addGoal, removeGoal } = useBusinessPlanStore();
+  const canAdd = (list: GoalList) =>
+    incomePlanning[list].filter((g) => g.custom).length < MAX_CUSTOM_GOALS;
 
   return (
     <StepContainer>
       <StepHeader
         part="Part 3B"
-        title="Your Manifest List"
-        highlightWord="Manifest"
+        title="Your Next Level Goals"
+        highlightWord="Next Level"
         subtitle={`Beyond covering your expenses, what do you want to accomplish in ${CURRENT_PLAN_YEAR}? Be specific and honest. This is your WHY.`}
         icon={Sparkles}
       />
@@ -32,6 +35,9 @@ export function StepManifestList() {
           onUpdate={(index, field, value) =>
             updateGoal("familyGoals", index, field, value)
           }
+          onAdd={() => addGoal("familyGoals")}
+          onRemove={(index) => removeGoal("familyGoals", index)}
+          canAdd={canAdd("familyGoals")}
           title="Family Goals"
           description="What do you want to do with or for your family? Examples: Family vacation ($5,000), Weekly date nights ($5,200), New home down payment ($50,000)"
         />
@@ -42,6 +48,9 @@ export function StepManifestList() {
           onUpdate={(index, field, value) =>
             updateGoal("financialGoals", index, field, value)
           }
+          onAdd={() => addGoal("financialGoals")}
+          onRemove={(index) => removeGoal("financialGoals", index)}
+          canAdd={canAdd("financialGoals")}
           title="Financial Goals"
           description="What financial milestones do you want to hit? Examples: Pay off $8,000 credit card debt, Build $12,000 emergency fund, Invest $1,000/month ($12,000)"
         />
@@ -52,6 +61,9 @@ export function StepManifestList() {
           onUpdate={(index, field, value) =>
             updateGoal("personalGoals", index, field, value)
           }
+          onAdd={() => addGoal("personalGoals")}
+          onRemove={(index) => removeGoal("personalGoals", index)}
+          canAdd={canAdd("personalGoals")}
           title="Personal Goals"
           description="What do you want for yourself? Examples: Personal trainer ($6,000), New wardrobe ($3,000), Masters degree program ($15,000)"
         />
@@ -62,6 +74,9 @@ export function StepManifestList() {
           onUpdate={(index, field, value) =>
             updateGoal("businessGoals", index, field, value)
           }
+          onAdd={() => addGoal("businessGoals")}
+          onRemove={(index) => removeGoal("businessGoals", index)}
+          canAdd={canAdd("businessGoals")}
           title="Business Goals"
           description="What investments in your business do you want to make? Examples: Hire part-time assistant ($24,000), Upgrade website ($3,000), Better CRM ($2,400)"
         />
@@ -69,7 +84,7 @@ export function StepManifestList() {
 
       <div className="mt-8">
         <SummaryCard
-          title="Total Cost of Your Manifest List"
+          title="Total Cost of Your Next Level Goals"
           value={calculated.manifestGoalsTotal}
           format="currency"
           variant="primary"

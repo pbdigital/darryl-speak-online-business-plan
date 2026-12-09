@@ -15,6 +15,7 @@ export function StepProjectMatrix() {
   const projectMatrix = useSectionFiveStore((state) => state.data.projectMatrix);
   const updateProjectName = useSectionFiveStore((state) => state.updateProjectName);
   const updateProjectTask = useSectionFiveStore((state) => state.updateProjectTask);
+  const setProjectTasks = useSectionFiveStore((state) => state.setProjectTasks);
 
   return (
     <StepContainer wide>
@@ -51,7 +52,7 @@ export function StepProjectMatrix() {
           </li>
           <li className="flex gap-2">
             <span className="font-bold text-[#1a2744]">4.</span>
-            <span><strong>Track your progress</strong> — mark off completed tasks and celebrate small wins</span>
+            <span><strong>Tick off each task when it&apos;s done</strong> — the tasks below move up and a blank line opens at the bottom for your next one</span>
           </li>
         </ol>
       </div>
@@ -92,6 +93,7 @@ export function StepProjectMatrix() {
           tasks={projectMatrix.tasks}
           onProjectNameChange={updateProjectName}
           onTaskChange={updateProjectTask}
+          onSetProjectTasks={setProjectTasks}
         />
       </div>
 

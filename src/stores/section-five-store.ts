@@ -130,6 +130,8 @@ interface SectionFiveStore {
   // Project Matrix actions
   updateProjectName: (index: number, value: string) => void;
   updateProjectTask: (projectIndex: number, taskIndex: number, value: string) => void;
+  /** Replaces one project's whole task list (ticking a task off, or undoing that). */
+  setProjectTasks: (projectIndex: number, tasks: string[]) => void;
   clearProject: (index: number) => { name: string; tasks: string[] };
   restoreProject: (index: number, name: string, tasks: string[]) => void;
 
@@ -222,6 +224,21 @@ export const useSectionFiveStore = create<SectionFiveStore>()(
             isDirty: true,
           };
         });
+      },
+
+      setProjectTasks: (projectIndex, tasks) => {
+        set((state) => ({
+          data: {
+            ...state.data,
+            projectMatrix: {
+              ...state.data.projectMatrix,
+              tasks: state.data.projectMatrix.tasks.map((project, pIdx) =>
+                pIdx === projectIndex ? [...tasks] : project
+              ),
+            },
+          },
+          isDirty: true,
+        }));
       },
 
       updateProjectTask: (projectIndex, taskIndex, value) => {

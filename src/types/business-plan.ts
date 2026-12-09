@@ -71,14 +71,18 @@ export type ExpenseList = 'personalExpenses' | 'businessExpenses';
 export interface GoalItem {
   name: string;
   amount: number | null;
+  /** True for a line the agent added beyond the five starting lines */
+  custom?: boolean;
 }
+
+export type GoalList = 'familyGoals' | 'financialGoals' | 'personalGoals' | 'businessGoals';
 
 export interface IncomePlanningSection {
   // Part 3A: Financial Foundation
   personalExpenses: ExpenseItem[];
   businessExpenses: ExpenseItem[];
 
-  // Part 3B: Manifest List
+  // Part 3B: Next Level Goals
   familyGoals: GoalItem[];
   financialGoals: GoalItem[];
   personalGoals: GoalItem[];

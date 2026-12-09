@@ -4,6 +4,7 @@ import type {
   IncomePlanningSection,
   CalculatedMetrics,
   ExpenseList,
+  GoalList,
 } from '@/types/business-plan';
 
 import { calculateMetrics } from '@/lib/calculations';
@@ -23,7 +24,7 @@ export const STEP_NAMES: Record<number, string> = {
   0: "Overview",
   1: "Personal Expenses",
   2: "Business Expenses",
-  3: "Manifest List",
+  3: "Next Level Goals",
   4: "Tax Calculation",
   5: "GCI Goal",
   6: "Transactions Needed",
@@ -36,7 +37,7 @@ export const STEP_NAMES: Record<number, string> = {
 const STEP_VALIDATION_LABELS: Record<number, string[]> = {
   1: ["At least one personal expense"],
   2: ["At least one business expense"],
-  3: ["At least one manifest goal with name and amount"],
+  3: ["At least one next level goal with name and amount"],
   4: ["Estimated tax rate"],
   5: ["Broker split percentage"],
   6: ["Average sales price", "Average commission rate"],
@@ -65,8 +66,10 @@ interface BusinessPlanStore {
   addExpense: (list: ExpenseList) => void;
   renameExpense: (list: ExpenseList, index: number, name: string) => void;
   removeExpense: (list: ExpenseList, index: number) => void;
+  addGoal: (list: GoalList) => void;
+  removeGoal: (list: GoalList, index: number) => void;
   updateGoal: (
-    category: 'familyGoals' | 'financialGoals' | 'personalGoals' | 'businessGoals',
+    category: GoalList,
     index: number,
     field: 'name' | 'amount',
     value: string | number | null
@@ -104,6 +107,9 @@ interface BusinessPlanStore {
 
 /** Most expense lines an agent can add to each list. */
 export const MAX_CUSTOM_EXPENSES = 10;
+
+/** Most goal lines an agent can add to each goal list. */
+export const MAX_CUSTOM_GOALS = 10;
 
 // Default personal expense items from the PDF
 const defaultPersonalExpenses = [
@@ -263,6 +269,32 @@ export const useBusinessPlanStore = create<BusinessPlanStore>()(
     get().recalculate();
   },
 
+  addGoal: (list) => {
+    set((state) => {
+      const goals = state.incomePlanning[list];
+      if (goals.filter((g) => g.custom).length >= MAX_CUSTOM_GOALS) return state;
+      return {
+        incomePlanning: {
+          ...state.incomePlanning,
+          [list]: [...goals, { name: '', amount: null, custom: true }],
+        },
+        isDirty: true,
+      };
+    });
+  },
+
+  removeGoal: (list, index) => {
+    set((state) => {
+      const goals = state.incomePlanning[list];
+      if (!goals[index]?.custom) return state;
+      return {
+        incomePlanning: { ...state.incomePlanning, [list]: goals.filter((_, i) => i !== index) },
+        isDirty: true,
+      };
+    });
+    get().recalculate();
+  },
+
   updateGoal: (category, index, field, value) => {
     set((state) => {
       const newGoals = [...state.incomePlanning[category]];
@@ -400,7 +432,7 @@ export const useBusinessPlanStore = create<BusinessPlanStore>()(
     // Requirements (per Sarah's rules):
     // - At least 1 personal expense (not null, 0 counts)
     // - At least 1 business expense (not null, 0 counts)
-    // - At least 1 manifest goal (name + amount filled)
+    // - At least 1 next level goal (name + amount filled)
     // - Tax rate, broker split, market data (not null)
     // - Work schedule (not null, have defaults)
     // - Commitment texts (non-empty)
@@ -420,7 +452,7 @@ export const useBusinessPlanStore = create<BusinessPlanStore>()(
     );
     if (hasBusinessExpense) filled++;
 
-    // At least 1 manifest goal (name + amount)
+    // At least 1 next level goal (name + amount)
     const allGoals = [
       ...incomePlanning.familyGoals,
       ...incomePlanning.financialGoals,
@@ -481,7 +513,7 @@ export const useBusinessPlanStore = create<BusinessPlanStore>()(
         return incomePlanning.personalExpenses.some((e) => e.amount !== null);
       case 2: // Business Expenses - at least 1 expense
         return incomePlanning.businessExpenses.some((e) => e.amount !== null);
-      case 3: // Manifest List - at least 1 goal with name + amount
+      case 3: // Next Level Goals - at least 1 goal with name + amount
         const allGoals = [
           ...incomePlanning.familyGoals,
           ...incomePlanning.financialGoals,
@@ -531,7 +563,7 @@ export const useBusinessPlanStore = create<BusinessPlanStore>()(
           ...incomePlanning.businessGoals,
         ];
         if (!allGoals.some((g) => g.name.trim() && g.amount !== null)) {
-          missing.push("At least one manifest goal with name and amount");
+          missing.push("At least one next level goal with name and amount");
         }
         break;
       case 4:

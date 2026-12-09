@@ -78,7 +78,7 @@ export function StepBusinessExpenses() {
         icon="dollar"
       />
 
-      <UpNextFooter text="Create your Manifest List of goals and dreams" />
+      <UpNextFooter text="Set your Next Level Goals, the goals and dreams you want this year" />
     </StepContainer>
   );
 }

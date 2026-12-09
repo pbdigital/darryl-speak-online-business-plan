@@ -67,7 +67,7 @@ export function StepOverview({ onStart }: StepOverviewProps) {
         <div className="grid gap-3 p-6 md:grid-cols-2">
           {[
             { part: "3A", title: "Your Financial Foundation" },
-            { part: "3B", title: "Your Manifest List" },
+            { part: "3B", title: "Your Next Level Goals" },
             { part: "3C", title: "Target Take-Home Income" },
             { part: "3D", title: "Accounting for Taxes" },
             { part: "3E", title: "GCI Goal Calculation" },
