@@ -11,7 +11,9 @@ interface MetaPixelProps {
 /**
  * Meta's base pixel code. The root layout renders it on the production site
  * only. Meta's own page-change tracking is switched off (disablePushState) so
- * this component sends exactly one PageView per route change.
+ * this component sends exactly one PageView per route change. Automatic
+ * events (autoConfig) are off too, so Meta never collects clicks or page
+ * details from admin pages after a visit has started on a public page.
  */
 export function MetaPixel({ pixelId }: MetaPixelProps) {
   const pathname = usePathname();
@@ -51,6 +53,7 @@ n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
 t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
 document,'script','https://connect.facebook.net/en_US/fbevents.js');
 fbq.disablePushState=true;
+fbq('set','autoConfig',false,${JSON.stringify(pixelId)});
 fbq('init',${JSON.stringify(pixelId)});
 fbq('track','PageView');`}
       </Script>
