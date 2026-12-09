@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { SectionsCompleteCount } from "@/components/business-plan/sections-complete-count";
 import Link from "next/link";
 import { EditAnswersPanel } from "@/components/business-plan/ui/edit-answers-panel";
+import { useNextSection } from "@/hooks/use-next-section";
 import {
   ArrowRight,
   CheckCircle2,
@@ -189,6 +190,7 @@ function SectionCompleteView({
   startTime?: number;
   onNavigateToStep?: (step: number) => void;
 }) {
+  const next = useNextSection(3);
   const { calculated, incomePlanning } = useBusinessPlanStore();
 
   const hasCap = (incomePlanning.brokerCapAmount || 0) > 0;
@@ -378,10 +380,10 @@ function SectionCompleteView({
       <footer className="mt-12 rounded-2xl bg-gradient-to-r from-[#e8f4f8] to-white p-8 text-center">
         <p className="mb-4 text-sm font-medium text-slate-500">Ready for the next step?</p>
         <Link
-          href="/plan/section-4"
+          href={next.href}
           className="group inline-flex items-center gap-2 rounded-full bg-[#1a2744] px-8 py-4 text-sm font-bold uppercase tracking-wider text-white shadow-lg transition-all hover:scale-[1.02] hover:bg-slate-700 hover:shadow-xl active:scale-[0.98]"
         >
-          Continue to Section 4: Mindset
+          {next.label}
           <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
         </Link>
         <p className="mt-4 text-sm text-slate-400">

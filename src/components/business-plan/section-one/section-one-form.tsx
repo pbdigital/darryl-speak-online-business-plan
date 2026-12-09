@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { furthestReachableStep } from "@/lib/section-navigation";
+import { useNextSection } from "@/hooks/use-next-section";
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, MoreHorizontal, Trash2, FileX, Bug } from "lucide-react";
 import {
   DropdownMenu,
@@ -148,6 +149,7 @@ export function SectionOneForm() {
   // A finished section unlocks every step, even on a browser that never
   // walked through it (the step reached is kept per browser).
   const sectionComplete = useSectionOneStore((state) => state.getProgress() === 100);
+  const nextSection = useNextSection(1);
   const reachableStep = furthestReachableStep(highestStepReached, TOTAL_STEPS, sectionComplete);
 
   // Go to any step, with the same transition and scroll as the stepper.
@@ -373,11 +375,11 @@ export function SectionOneForm() {
             {activeStep === TOTAL_STEPS - 1 ? (
               isStepComplete(activeStep) ? (
                 <Link
-                  href="/plan/section-2"
+                  href={nextSection.href}
                   onClick={handleNavigationSave}
                   className="group flex items-center rounded-full bg-emerald-600 px-8 py-4 text-xs font-bold uppercase tracking-widest text-white shadow-lg transition-all hover:scale-[1.02] hover:bg-emerald-700 hover:shadow-xl active:scale-[0.98]"
                 >
-                  Continue to Section 2
+                  {nextSection.shortLabel}
                   <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </Link>
               ) : (
@@ -385,7 +387,7 @@ export function SectionOneForm() {
                   disabled
                   className="group flex cursor-not-allowed items-center rounded-full bg-slate-200 px-8 py-4 text-xs font-bold uppercase tracking-widest text-slate-400 shadow-lg"
                 >
-                  Continue to Section 2
+                  {nextSection.shortLabel}
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </button>
               )

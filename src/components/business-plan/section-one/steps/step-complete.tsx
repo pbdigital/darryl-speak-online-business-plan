@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { SectionsCompleteCount } from "@/components/business-plan/sections-complete-count";
 import Link from "next/link";
 import { EditAnswersPanel } from "@/components/business-plan/ui/edit-answers-panel";
+import { useNextSection } from "@/hooks/use-next-section";
 import { ArrowRight, CheckCircle2, Clock, FileText, Trophy, Star, PenLine, AlertCircle, ChevronRight } from "lucide-react";
 import { WorkbookTextarea, WorkbookInput, AnswerSummary, StepContainer } from "../ui";
 import { useSectionOneStore, STEP_NAMES, type IncompleteStep } from "@/stores/section-one-store";
@@ -114,6 +115,7 @@ function SectionCompleteView({
   canContinue: boolean;
   onNavigateToStep?: (step: number) => void;
 }) {
+  const next = useNextSection(1);
   const filledFieldCount = useSectionOneStore((state) => state.getFilledFieldCount());
   const mantra = useSectionOneStore((state) => state.data.mantra);
 
@@ -271,10 +273,10 @@ function SectionCompleteView({
         <p className="mb-4 text-sm font-medium text-slate-500">Ready for the next step?</p>
         {canContinue ? (
           <Link
-            href="/plan/section-2"
+            href={next.href}
             className="group inline-flex items-center gap-2 rounded-full bg-[#1a2744] px-8 py-4 text-sm font-bold uppercase tracking-wider text-white shadow-lg transition-all hover:scale-[1.02] hover:bg-slate-700 hover:shadow-xl active:scale-[0.98]"
           >
-            Continue to Section 2: SWOT Analysis
+            {next.label}
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </Link>
         ) : (
@@ -282,7 +284,7 @@ function SectionCompleteView({
             disabled
             className="inline-flex cursor-not-allowed items-center gap-2 rounded-full bg-slate-200 px-8 py-4 text-sm font-bold uppercase tracking-wider text-slate-400 shadow-lg"
           >
-            Continue to Section 2: SWOT Analysis
+            {next.label}
             <ArrowRight className="h-4 w-4" />
           </button>
         )}

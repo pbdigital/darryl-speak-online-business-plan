@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { furthestReachableStep } from "@/lib/section-navigation";
+import { useNextSection } from "@/hooks/use-next-section";
 import {
   ArrowLeft,
   ArrowRight,
@@ -148,6 +149,7 @@ export function SectionTwoForm() {
   // A finished section unlocks every step, even on a browser that never
   // walked through it (the step reached is kept per browser).
   const sectionComplete = useSectionTwoStore((state) => state.getProgress() === 100);
+  const nextSection = useNextSection(2);
   const reachableStep = furthestReachableStep(highestStepReached, TOTAL_STEPS, sectionComplete);
 
   // Go to any step, with the same transition and scroll as the stepper.
@@ -352,11 +354,11 @@ export function SectionTwoForm() {
 
             {activeStep === TOTAL_STEPS - 1 ? (
               <Link
-                href="/plan/section-3"
+                href={nextSection.href}
                 onClick={handleNavigationSave}
                 className="group flex items-center rounded-full bg-emerald-600 px-8 py-4 text-xs font-bold uppercase tracking-widest text-white shadow-lg transition-all hover:scale-[1.02] hover:bg-emerald-700 hover:shadow-xl active:scale-[0.98]"
               >
-                Continue to Section 3
+                {nextSection.shortLabel}
                 <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
               </Link>
             ) : (

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { useBusinessPlan } from '@/providers/business-plan-provider';
+import type { SectionKey } from '@/lib/api';
 import { useSectionOneStore, SectionOneData } from '@/stores/section-one-store';
 import { useSectionTwoStore, SectionTwoData } from '@/stores/section-two-store';
 import { useBusinessPlanStore } from '@/stores/business-plan-store';
@@ -14,9 +15,11 @@ import type { IncomePlanningSection, MindsetSection, AccountabilitySection } fro
  * Use this on the dashboard to ensure stores have correct data
  * before reading progress values.
  *
+ * @param exceptKey - A section to leave alone, such as the one being edited
+ *   on this page, whose store may hold newer answers than the page-load copy.
  * @returns Whether hydration is complete
  */
-export function useHydrateAllStores(): { isHydrated: boolean } {
+export function useHydrateAllStores(exceptKey?: SectionKey): { isHydrated: boolean } {
   const { sections, isLoading } = useBusinessPlan();
   const hasHydrated = useRef(false);
 
@@ -32,23 +35,23 @@ export function useHydrateAllStores(): { isHydrated: boolean } {
     if (isLoading || hasHydrated.current) return;
 
     // Hydrate each store with its corresponding section data
-    if (sections.reflection?.data) {
+    if (exceptKey !== 'reflection' && sections.reflection?.data) {
       hydrateSection1(sections.reflection.data as Partial<SectionOneData>);
     }
 
-    if (sections.swot?.data) {
+    if (exceptKey !== 'swot' && sections.swot?.data) {
       hydrateSection2(sections.swot.data as Partial<SectionTwoData>);
     }
 
-    if (sections['income-planning']?.data) {
+    if (exceptKey !== 'income-planning' && sections['income-planning']?.data) {
       hydrateSection3(sections['income-planning'].data as Partial<IncomePlanningSection>);
     }
 
-    if (sections.mindset?.data) {
+    if (exceptKey !== 'mindset' && sections.mindset?.data) {
       hydrateSection4(sections.mindset.data as Partial<MindsetSection>);
     }
 
-    if (sections.accountability?.data) {
+    if (exceptKey !== 'accountability' && sections.accountability?.data) {
       hydrateSection5(sections.accountability.data as Partial<AccountabilitySection>);
     }
 
@@ -62,6 +65,7 @@ export function useHydrateAllStores(): { isHydrated: boolean } {
     hydrateSection3,
     hydrateSection4,
     hydrateSection5,
+    exceptKey,
   ]);
 
   return {

@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { SectionsCompleteCount } from "@/components/business-plan/sections-complete-count";
 import Link from "next/link";
 import { EditAnswersPanel } from "@/components/business-plan/ui/edit-answers-panel";
+import { useNextSection } from "@/hooks/use-next-section";
 import { ArrowRight, Smile, Check, Clock, FileText, Trophy, AlertCircle, ChevronRight } from "lucide-react";
 import { useSectionFourStore, STEP_NAMES, type IncompleteStep } from "@/stores/section-four-store";
 import { PrintPlanLink } from "@/components/business-plan/print/print-plan-link";
@@ -109,6 +110,7 @@ function SectionCompleteView({
   startTime?: number;
   onNavigateToStep?: (step: number) => void;
 }) {
+  const next = useNextSection(4);
   const {
     getFilledAffirmations,
     getFilledBoundaries,
@@ -285,10 +287,10 @@ function SectionCompleteView({
       <footer className="rounded-2xl bg-gradient-to-r from-[#e8f4f8] to-white p-8 text-center">
         <p className="mb-4 text-sm font-medium text-slate-500">Ready for the final section?</p>
         <Link
-          href="/plan/section-5"
+          href={next.href}
           className="group inline-flex items-center gap-2 rounded-full bg-[#1a2744] px-8 py-4 text-sm font-bold uppercase tracking-wider text-white shadow-lg transition-all hover:scale-[1.02] hover:bg-slate-700 hover:shadow-xl active:scale-[0.98]"
         >
-          Continue to Section 5: Accountability
+          {next.label}
           <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
         </Link>
         <p className="mt-4 text-sm text-slate-400">
