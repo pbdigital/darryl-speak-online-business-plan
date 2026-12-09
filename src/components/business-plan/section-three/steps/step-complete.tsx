@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { SectionsCompleteCount } from "@/components/business-plan/sections-complete-count";
 import Link from "next/link";
+import { EditAnswersPanel } from "@/components/business-plan/ui/edit-answers-panel";
 import {
   ArrowRight,
   CheckCircle2,
@@ -181,7 +182,13 @@ function CoachingCard({ transactions }: { transactions: number }) {
 }
 
 // Section Complete View - shown when all steps 1-8 are complete
-function SectionCompleteView({ startTime }: { startTime?: number }) {
+function SectionCompleteView({
+  startTime,
+  onNavigateToStep,
+}: {
+  startTime?: number;
+  onNavigateToStep?: (step: number) => void;
+}) {
   const { calculated, incomePlanning } = useBusinessPlanStore();
 
   const hasCap = (incomePlanning.brokerCapAmount || 0) > 0;
@@ -365,6 +372,8 @@ function SectionCompleteView({ startTime }: { startTime?: number }) {
 
       <CoachingCard transactions={calculated.totalTransactionsNeeded} />
 
+      <EditAnswersPanel stepNames={STEP_NAMES} onEdit={onNavigateToStep} />
+
       {/* Continue to Section 4 CTA */}
       <footer className="mt-12 rounded-2xl bg-gradient-to-r from-[#e8f4f8] to-white p-8 text-center">
         <p className="mb-4 text-sm font-medium text-slate-500">Ready for the next step?</p>
@@ -481,5 +490,5 @@ export function StepComplete({ startTime, onNavigateToStep }: StepCompleteProps)
   }
 
   // Show full completion view
-  return <SectionCompleteView startTime={startTime} />;
+  return <SectionCompleteView startTime={startTime} onNavigateToStep={onNavigateToStep} />;
 }

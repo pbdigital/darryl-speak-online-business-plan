@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { SectionsCompleteCount } from "@/components/business-plan/sections-complete-count";
 import Link from "next/link";
+import { EditAnswersPanel } from "@/components/business-plan/ui/edit-answers-panel";
 import { ArrowRight, CheckCircle2, Clock, FileText, Trophy, Star, PenLine, AlertCircle, ChevronRight } from "lucide-react";
 import { WorkbookTextarea, WorkbookInput, AnswerSummary, StepContainer } from "../ui";
 import { useSectionOneStore, STEP_NAMES, type IncompleteStep } from "@/stores/section-one-store";
@@ -106,10 +107,12 @@ function AlmostThereView({
 // Section Complete View - shown when all steps 1-8 are complete
 function SectionCompleteView({
   startTime,
-  canContinue
+  canContinue,
+  onNavigateToStep,
 }: {
   startTime?: number;
   canContinue: boolean;
+  onNavigateToStep?: (step: number) => void;
 }) {
   const filledFieldCount = useSectionOneStore((state) => state.getFilledFieldCount());
   const mantra = useSectionOneStore((state) => state.data.mantra);
@@ -261,6 +264,8 @@ function SectionCompleteView({
         </div>
       </section>
 
+      <EditAnswersPanel stepNames={STEP_NAMES} onEdit={onNavigateToStep} />
+
       {/* Continue to Section 2 CTA */}
       <footer className="mt-12 rounded-2xl bg-gradient-to-r from-[#e8f4f8] to-white p-8 text-center">
         <p className="mb-4 text-sm font-medium text-slate-500">Ready for the next step?</p>
@@ -396,5 +401,5 @@ export function StepComplete({ startTime, onNavigateToStep }: StepCompleteProps)
   }
 
   // Show full completion view
-  return <SectionCompleteView startTime={startTime} canContinue={canContinue} />;
+  return <SectionCompleteView startTime={startTime} canContinue={canContinue} onNavigateToStep={onNavigateToStep} />;
 }

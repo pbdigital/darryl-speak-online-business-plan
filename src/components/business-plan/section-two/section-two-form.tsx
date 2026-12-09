@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
+import { furthestReachableStep } from "@/lib/section-navigation";
 import {
   ArrowLeft,
   ArrowRight,
@@ -19,7 +20,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useSectionTwoStore, SectionTwoData } from "@/stores/section-two-store";
+import { useSectionTwoStore, SectionTwoData, STEP_NAMES } from "@/stores/section-two-store";
 import { useAutoSave } from "@/hooks/use-auto-save";
 import { useHydrateSection } from "@/hooks/use-hydrate-section";
 import { SectionSkeleton } from "../ui/section-skeleton";
@@ -40,6 +41,7 @@ import { StepThreats } from "./steps/step-threats";
 import { StepComplete } from "./steps/step-complete";
 
 const TOTAL_STEPS = 6; // 0-5 (Overview + 4 content steps + Complete)
+const STEP_LABELS = Array.from({ length: TOTAL_STEPS }, (_, i) => STEP_NAMES[i]);
 
 const ENCOURAGEMENT_MESSAGES: Record<number, string> = {
   1: "Strengths identified. Now to address the gaps.",
@@ -143,17 +145,26 @@ export function SectionTwoForm() {
     }
   }, [isDirty, saveNow]);
 
+  // A finished section unlocks every step, even on a browser that never
+  // walked through it (the step reached is kept per browser).
+  const sectionComplete = useSectionTwoStore((state) => state.getProgress() === 100);
+  const reachableStep = furthestReachableStep(highestStepReached, TOTAL_STEPS, sectionComplete);
+
+  // Go to any step, with the same transition and scroll as the stepper.
+  const goToStep = useCallback((step: number) => {
+    if (step === activeStep) return;
+    setIsTransitioning(true);
+    setTimeout(() => {
+      setActiveStep(step);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      setTimeout(() => setIsTransitioning(false), 50);
+    }, 200);
+  }, [activeStep]);
+
   // Handler for clicking on progress stepper dots
   const handleStepNavigation = useCallback((step: number) => {
-    if (step <= highestStepReached && step !== activeStep) {
-      setIsTransitioning(true);
-      setTimeout(() => {
-        setActiveStep(step);
-        window.scrollTo({ top: 0, behavior: "smooth" });
-        setTimeout(() => setIsTransitioning(false), 50);
-      }, 200);
-    }
-  }, [highestStepReached, activeStep]);
+    if (step <= reachableStep) goToStep(step);
+  }, [reachableStep, goToStep]);
 
   const handleHideToast = useCallback(() => {
     setShowToast(false);
@@ -234,7 +245,7 @@ export function SectionTwoForm() {
       case 4:
         return <StepThreats />;
       case 5:
-        return <StepComplete startTime={startTime} onNavigateToStep={setActiveStep} />;
+        return <StepComplete startTime={startTime} onNavigateToStep={goToStep} />;
       default:
         return null;
     }
@@ -256,7 +267,8 @@ export function SectionTwoForm() {
         <ProgressStepper
           currentStep={activeStep}
           totalSteps={TOTAL_STEPS}
-          highestStepReached={highestStepReached}
+          stepLabels={STEP_LABELS}
+          highestStepReached={reachableStep}
           onStepClick={handleStepNavigation}
           className="mx-6 flex-1"
           isStepComplete={isStepComplete}

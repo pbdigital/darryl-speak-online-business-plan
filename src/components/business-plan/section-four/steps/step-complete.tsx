@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { SectionsCompleteCount } from "@/components/business-plan/sections-complete-count";
 import Link from "next/link";
+import { EditAnswersPanel } from "@/components/business-plan/ui/edit-answers-panel";
 import { ArrowRight, Smile, Check, Clock, FileText, Trophy, AlertCircle, ChevronRight } from "lucide-react";
 import { useSectionFourStore, STEP_NAMES, type IncompleteStep } from "@/stores/section-four-store";
 import { PrintPlanLink } from "@/components/business-plan/print/print-plan-link";
@@ -101,7 +102,13 @@ function AlmostThereView({
 }
 
 // Section Complete View - shown when all steps 1-7 are complete
-function SectionCompleteView({ startTime }: { startTime?: number }) {
+function SectionCompleteView({
+  startTime,
+  onNavigateToStep,
+}: {
+  startTime?: number;
+  onNavigateToStep?: (step: number) => void;
+}) {
   const {
     getFilledAffirmations,
     getFilledBoundaries,
@@ -273,6 +280,8 @@ function SectionCompleteView({ startTime }: { startTime?: number }) {
         </ul>
       </div>
 
+      <EditAnswersPanel stepNames={STEP_NAMES} onEdit={onNavigateToStep} />
+
       <footer className="rounded-2xl bg-gradient-to-r from-[#e8f4f8] to-white p-8 text-center">
         <p className="mb-4 text-sm font-medium text-slate-500">Ready for the final section?</p>
         <Link
@@ -358,5 +367,5 @@ export function StepComplete({ startTime, onNavigateToStep }: StepCompleteProps)
     );
   }
 
-  return <SectionCompleteView startTime={startTime} />;
+  return <SectionCompleteView startTime={startTime} onNavigateToStep={onNavigateToStep} />;
 }

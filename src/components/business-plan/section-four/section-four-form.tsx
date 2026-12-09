@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
+import { furthestReachableStep } from "@/lib/section-navigation";
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, MoreHorizontal, Trash2, Bug } from "lucide-react";
 import {
   DropdownMenu,
@@ -94,17 +95,26 @@ export function SectionFourForm() {
     }
   }, [isDirty, saveNow]);
 
+  // A finished section unlocks every step, even on a browser that never
+  // walked through it (the step reached is kept per browser).
+  const sectionComplete = useSectionFourStore((state) => state.getProgress() === 100);
+  const reachableStep = furthestReachableStep(highestStepReached, TOTAL_STEPS, sectionComplete);
+
+  // Go to any step, with the same transition and scroll as the stepper.
+  const goToStep = useCallback((step: number) => {
+    if (step === activeStep) return;
+    setIsTransitioning(true);
+    setTimeout(() => {
+      setActiveStep(step);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      setTimeout(() => setIsTransitioning(false), 50);
+    }, 200);
+  }, [activeStep]);
+
   // Handler for clicking on progress stepper dots
   const handleStepNavigation = useCallback((step: number) => {
-    if (step <= highestStepReached && step !== activeStep) {
-      setIsTransitioning(true);
-      setTimeout(() => {
-        setActiveStep(step);
-        window.scrollTo({ top: 0, behavior: "smooth" });
-        setTimeout(() => setIsTransitioning(false), 50);
-      }, 200);
-    }
-  }, [highestStepReached, activeStep]);
+    if (step <= reachableStep) goToStep(step);
+  }, [reachableStep, goToStep]);
 
   const handleHideValidationToast = useCallback(() => {
     setShowValidationToast(false);
@@ -171,7 +181,7 @@ export function SectionFourForm() {
       case 7:
         return <StepBecoming />;
       case 8:
-        return <StepComplete onNavigateToStep={setActiveStep} />;
+        return <StepComplete onNavigateToStep={goToStep} />;
       default:
         return null;
     }
@@ -194,7 +204,7 @@ export function SectionFourForm() {
           currentStep={activeStep}
           totalSteps={TOTAL_STEPS}
           stepLabels={STEP_LABELS}
-          highestStepReached={highestStepReached}
+          highestStepReached={reachableStep}
           onStepClick={handleStepNavigation}
           className="mx-6 flex-1"
           isStepComplete={isStepComplete}

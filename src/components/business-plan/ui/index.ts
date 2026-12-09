@@ -6,3 +6,4 @@ export { PremiumTextarea } from "./premium-textarea";
 export { PremiumInput } from "./premium-input";
 export { SwotCard } from "./swot-card";
 export { WeaknessCard } from "./weakness-card";
+export { EditAnswersPanel } from "./edit-answers-panel";
