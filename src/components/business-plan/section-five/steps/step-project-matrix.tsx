@@ -17,7 +17,7 @@ export function StepProjectMatrix() {
   const updateProjectTask = useSectionFiveStore((state) => state.updateProjectTask);
 
   return (
-    <StepContainer className="max-w-4xl">
+    <StepContainer wide>
       <StepHeader
         part="Part 5A"
         title="Project Matrix"

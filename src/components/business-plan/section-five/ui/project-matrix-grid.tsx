@@ -1,7 +1,49 @@
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+
+interface TaskCellProps {
+  value: string;
+  onChange: (value: string) => void;
+  onFocus: () => void;
+  onBlur: () => void;
+  className?: string;
+}
+
+/**
+ * One task. It wraps and grows taller to show the whole line, instead of
+ * cutting long tasks off. Enter doesn't add a new line, since a task is one line.
+ */
+function TaskCell({ value, onChange, onFocus, onBlur, className }: TaskCellProps) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  }, [value]);
+
+  return (
+    <textarea
+      ref={ref}
+      rows={1}
+      value={value}
+      onChange={(e) => onChange(e.target.value.replace(/\r?\n/g, " "))}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") e.preventDefault();
+      }}
+      onFocus={onFocus}
+      onBlur={onBlur}
+      placeholder="Enter task..."
+      className={cn(
+        "block w-full resize-none overflow-hidden break-words bg-transparent p-3 text-sm leading-snug text-slate-700 outline-none transition-colors placeholder:text-slate-300",
+        className
+      )}
+    />
+  );
+}
 
 interface ProjectMatrixGridProps {
   projectNames: string[];
@@ -61,7 +103,7 @@ export function ProjectMatrixGrid({
                 key={`row-${taskIndex}`}
                 className={taskIndex % 2 === 0 ? "bg-white" : "bg-[#e8f4f8]/30"}
               >
-                <td className="border-b border-r border-slate-200 p-3 text-center text-xs font-medium text-slate-400">
+                <td className="border-b border-r border-slate-200 p-3 text-center align-top text-xs font-medium text-slate-400">
                   {taskIndex + 1}
                 </td>
                 {projectNames.map((_, projectIndex) => {
@@ -70,19 +112,14 @@ export function ProjectMatrixGrid({
                   return (
                     <td
                       key={cellId}
-                      className="border-b border-r border-slate-200 p-0 last:border-r-0"
+                      className="border-b border-r border-slate-200 p-0 align-top last:border-r-0"
                     >
-                      <input
-                        type="text"
+                      <TaskCell
                         value={taskValue}
-                        onChange={(e) =>
-                          onTaskChange(projectIndex, taskIndex, e.target.value)
-                        }
+                        onChange={(value) => onTaskChange(projectIndex, taskIndex, value)}
                         onFocus={() => setFocusedCell(cellId)}
                         onBlur={() => setFocusedCell(null)}
-                        placeholder="Enter task..."
                         className={cn(
-                          "w-full bg-transparent p-3 text-sm text-slate-700 outline-none transition-all placeholder:text-slate-300",
                           focusedCell === cellId && "bg-[#e8f4f8]/50",
                           taskValue.trim() && "border-l-2 border-l-slate-400"
                         )}

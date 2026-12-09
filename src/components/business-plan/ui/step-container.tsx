@@ -5,9 +5,11 @@ import { cn } from "@/lib/utils";
 interface StepContainerProps {
   children: React.ReactNode;
   className?: string;
+  /** A wider centred column, for pages with a grid such as the Project Matrix. */
+  wide?: boolean;
 }
 
-export function StepContainer({ children, className }: StepContainerProps) {
+export function StepContainer({ children, className, wide = false }: StepContainerProps) {
   return (
     <div
       className={cn(
@@ -15,7 +17,7 @@ export function StepContainer({ children, className }: StepContainerProps) {
         className
       )}
     >
-      <div className="mx-auto max-w-2xl px-4 py-8 md:px-6 md:py-12">
+      <div className={cn("mx-auto px-4 py-8 md:px-6 md:py-12", wide ? "max-w-4xl" : "max-w-2xl")}>
         {children}
       </div>
     </div>
