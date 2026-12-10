@@ -36,7 +36,10 @@ export function getKeapMode(): KeapMode {
 
 /** Env variable holding the tag ID for an event, e.g. section_done:swot -> KEAP_TAG_SECTION_DONE_SWOT. */
 export function tagEnvName(eventKey: string): string {
-  return `KEAP_TAG_${eventKey.toUpperCase().replace(/[^A-Z0-9]+/g, '_')}`;
+  // Member events carry the plan year (member_started:2027) so they can fire
+  // again next year, but use the same tag every year.
+  const key = eventKey.replace(/:\d{4}$/, '');
+  return `KEAP_TAG_${key.toUpperCase().replace(/[^A-Z0-9]+/g, '_')}`;
 }
 
 /**

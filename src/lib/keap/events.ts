@@ -28,9 +28,21 @@ export type SectionKey = (typeof SECTION_KEYS)[number];
 
 export type PlanEventKey =
   | 'signed_up'
+  | 'started'
+  | MemberEventKey
   | `section_done:${SectionKey}`
   | 'plan_done'
   | 'printed';
+
+/**
+ * POWER AGENT events, one per plan year. DDS sends members their own
+ * reminders from these, separate from the free-plan campaign.
+ */
+export type MemberEventKey = `member_started:${number}` | `member_finished:${number}`;
+
+export function isMemberEvent(eventKey: string): boolean {
+  return eventKey.startsWith('member_');
+}
 
 export interface RecordPlanEventResult {
   recorded: boolean; // false when the event already existed
@@ -38,9 +50,10 @@ export interface RecordPlanEventResult {
 }
 
 /**
- * Marker stored in plan_events.keap_error for POWER AGENT members. Members are
- * never tagged: DDS's free-plan nudges hang off these tags, and members get
- * fully filled plans copied forward each year. These rows are never retried.
+ * Marker stored in plan_events.keap_error for POWER AGENT members. Members
+ * never get the free-plan tags: DDS's free-plan nudges hang off them, and
+ * members get fully filled plans copied forward each year. Members get only
+ * the member_ events. These rows are never retried.
  */
 export const KEAP_SKIPPED_MEMBER = 'skipped: member';
 
@@ -219,7 +232,7 @@ async function syncToKeap(
       .eq('id', userId)
       .single();
     if (profileError) return `Profile lookup failed: ${profileError.message}`;
-    if (profile.account_type === 'member') return KEAP_SKIPPED_MEMBER;
+    if (profile.account_type === 'member' && !isMemberEvent(eventKey)) return KEAP_SKIPPED_MEMBER;
     if (getKeapMode() === 'unconfigured') return KEAP_NOT_CONFIGURED;
 
     const errors = [await applyKeapTag(supabase, userId, eventKey)];

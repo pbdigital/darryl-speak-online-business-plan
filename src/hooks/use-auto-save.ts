@@ -3,6 +3,7 @@
 import { useEffect, useRef, useCallback, useState } from 'react';
 import { toast } from 'sonner';
 import { savePlanSection, SectionKey } from '@/lib/api';
+import { reportPlanSaved } from '@/lib/keap/track';
 import { useBusinessPlan } from '@/providers/business-plan-provider';
 
 export type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
@@ -100,6 +101,7 @@ export function useAutoSave<T extends object>(
       });
       markSaved();
       onSaveSuccess?.();
+      reportPlanSaved();
 
       // Reset to idle after showing "saved" briefly
       setTimeout(() => {

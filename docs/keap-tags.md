@@ -44,6 +44,11 @@ Keap's developer forum says Service Account Keys and Personal Access Tokens are 
 | `section_done:accountability` | `KEAP_TAG_SECTION_DONE_ACCOUNTABILITY` | Free Plan: Section 5 Accountability Done | 15627 | Section 5 (Accountability) is complete and saved. |
 | `plan_done` | `KEAP_TAG_PLAN_DONE` | Free Plan: Whole Plan Done | 15629 | All five sections are done. |
 | `printed` | `KEAP_TAG_PRINTED` | Free Plan: Printed | 15631 | The user prints or saves the plan as PDF from the whole-plan page. |
+| `started` | `KEAP_TAG_STARTED` | Free Plan: Started | 15758 | A free user saves their first answer. |
+| `member_started:<year>` | `KEAP_TAG_MEMBER_STARTED` | Member Plan: Started | 15760 | A POWER AGENT saves an answer in this year's plan. |
+| `member_finished:<year>` | `KEAP_TAG_MEMBER_FINISHED` | Member Plan: Finished | 15762 | A POWER AGENT's plan has all five sections complete and they have saved something this year. |
+
+POWER AGENT members get only the two Member Plan tags, never the Free Plan ones. Their plans are copied into the new year already filled in, so "saved something this year" means a section saved after the plan was created: a copied plan doesn't count as started or finished until the agent edits it. The member events carry the plan year, so they fire again next year with the same tags. The app sends `started` after the first save on each page load; the server checks the saved plan before recording anything.
 
 A section counts as done when the user reaches its final step with every required answer filled in (the same rule as the dashboard's progress). The server checks the saved answers before recording it.
 

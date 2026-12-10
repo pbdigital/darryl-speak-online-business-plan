@@ -10,7 +10,7 @@ import type { PlanEventKey, SectionKey } from './events';
 
 /** Sends a plan event. Resolves to whether the server accepted it. */
 export function sendPlanEvent(
-  event: Extract<PlanEventKey, 'printed' | `section_done:${SectionKey}`>
+  event: Extract<PlanEventKey, 'printed' | 'started' | `section_done:${SectionKey}`>
 ): Promise<boolean> {
   return fetch('/api/plan-events', {
     method: 'POST',
@@ -38,4 +38,19 @@ export function useSectionDoneEvent(sectionKey: SectionKey, done: boolean): void
       if (!ok) sent.current = false;
     });
   }, [done, sectionKey]);
+}
+
+let startedSent = false;
+
+/**
+ * Reports that the agent saved an answer. Sent once per page load after the
+ * first successful save; the server checks the saved plan and records the
+ * Started tag (free) or the member started and finished events (POWER AGENTS).
+ */
+export function reportPlanSaved(): void {
+  if (startedSent) return;
+  startedSent = true;
+  sendPlanEvent('started').then((ok) => {
+    if (!ok) startedSent = false;
+  });
 }
