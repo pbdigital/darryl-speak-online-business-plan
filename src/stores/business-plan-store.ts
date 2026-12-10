@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { moveItem } from '@/lib/reorder';
 import { persist } from 'zustand/middleware';
 import type {
   IncomePlanningSection,
@@ -68,6 +69,8 @@ interface BusinessPlanStore {
   removeExpense: (list: ExpenseList, index: number) => void;
   addGoal: (list: GoalList) => void;
   removeGoal: (list: GoalList, index: number) => void;
+  /** Moves a goal to another place in its list, so an agent can put the one that matters most first. */
+  moveGoal: (list: GoalList, from: number, to: number) => void;
   updateGoal: (
     category: GoalList,
     index: number,
@@ -293,6 +296,15 @@ export const useBusinessPlanStore = create<BusinessPlanStore>()(
       };
     });
     get().recalculate();
+  },
+
+  moveGoal: (list, from, to) => {
+    set((state) => {
+      const goals = state.incomePlanning[list];
+      const moved = moveItem(goals, from, to);
+      if (moved === goals) return state;
+      return { incomePlanning: { ...state.incomePlanning, [list]: moved }, isDirty: true };
+    });
   },
 
   updateGoal: (category, index, field, value) => {

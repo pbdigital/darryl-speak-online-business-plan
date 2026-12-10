@@ -9,7 +9,7 @@ import { SummaryCard } from "../ui/summary-card";
 import { CURRENT_PLAN_YEAR } from "@/lib/constants";
 
 export function StepManifestList() {
-  const { incomePlanning, calculated, updateGoal, addGoal, removeGoal } = useBusinessPlanStore();
+  const { incomePlanning, calculated, updateGoal, addGoal, removeGoal, moveGoal } = useBusinessPlanStore();
   const canAdd = (list: GoalList) =>
     incomePlanning[list].filter((g) => g.custom).length < MAX_CUSTOM_GOALS;
 
@@ -37,6 +37,7 @@ export function StepManifestList() {
           }
           onAdd={() => addGoal("familyGoals")}
           onRemove={(index) => removeGoal("familyGoals", index)}
+          onMove={(from, to) => moveGoal("familyGoals", from, to)}
           canAdd={canAdd("familyGoals")}
           title="Family Goals"
           description="What do you want to do with or for your family? Examples: Family vacation ($5,000), Weekly date nights ($5,200), New home down payment ($50,000)"
@@ -50,6 +51,7 @@ export function StepManifestList() {
           }
           onAdd={() => addGoal("financialGoals")}
           onRemove={(index) => removeGoal("financialGoals", index)}
+          onMove={(from, to) => moveGoal("financialGoals", from, to)}
           canAdd={canAdd("financialGoals")}
           title="Financial Goals"
           description="What financial milestones do you want to hit? Examples: Pay off $8,000 credit card debt, Build $12,000 emergency fund, Invest $1,000/month ($12,000)"
@@ -63,6 +65,7 @@ export function StepManifestList() {
           }
           onAdd={() => addGoal("personalGoals")}
           onRemove={(index) => removeGoal("personalGoals", index)}
+          onMove={(from, to) => moveGoal("personalGoals", from, to)}
           canAdd={canAdd("personalGoals")}
           title="Personal Goals"
           description="What do you want for yourself? Examples: Personal trainer ($6,000), New wardrobe ($3,000), Masters degree program ($15,000)"
@@ -76,6 +79,7 @@ export function StepManifestList() {
           }
           onAdd={() => addGoal("businessGoals")}
           onRemove={(index) => removeGoal("businessGoals", index)}
+          onMove={(from, to) => moveGoal("businessGoals", from, to)}
           canAdd={canAdd("businessGoals")}
           title="Business Goals"
           description="What investments in your business do you want to make? Examples: Hire part-time assistant ($24,000), Upgrade website ($3,000), Better CRM ($2,400)"
