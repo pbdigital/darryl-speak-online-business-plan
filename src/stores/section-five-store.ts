@@ -1,4 +1,4 @@
-import { completeTask, projectHasTasks } from "@/lib/project-matrix";
+import { completeTask, projectHasTasks, putBackTask } from "@/lib/project-matrix";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type {
@@ -135,6 +135,8 @@ interface SectionFiveStore {
   tickOffTask: (projectIndex: number, taskIndex: number) => void;
   /** Undoes the last tick-off on a project, putting its task list back as it was. */
   undoTickOff: (projectIndex: number, tasksBefore: string[]) => void;
+  /** Puts a ticked-off task back at the top of its project. */
+  putBackDoneTask: (projectIndex: number, doneIndex: number) => void;
   clearProject: (index: number) => { name: string; tasks: string[] };
   restoreProject: (index: number, name: string, tasks: string[]) => void;
 
@@ -262,6 +264,31 @@ export const useSectionFiveStore = create<SectionFiveStore>()(
               projectMatrix: {
                 ...matrix,
                 tasks: matrix.tasks.map((project, pIdx) => (pIdx === projectIndex ? [...tasksBefore] : project)),
+                completedTasks: completed,
+              },
+            },
+            isDirty: true,
+          };
+        });
+      },
+
+      putBackDoneTask: (projectIndex, doneIndex) => {
+        set((state) => {
+          const matrix = state.data.projectMatrix;
+          const result = putBackTask(
+            matrix.tasks[projectIndex] ?? [],
+            matrix.completedTasks?.[projectIndex] ?? [],
+            doneIndex
+          );
+          if (!result) return state;
+          const completed = matrix.projectNames.map((_, i) => [...(matrix.completedTasks?.[i] ?? [])]);
+          completed[projectIndex] = result.done;
+          return {
+            data: {
+              ...state.data,
+              projectMatrix: {
+                ...matrix,
+                tasks: matrix.tasks.map((project, pIdx) => (pIdx === projectIndex ? result.tasks : project)),
                 completedTasks: completed,
               },
             },

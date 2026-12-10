@@ -20,3 +20,30 @@ export function projectHasTasks(
   const done = matrix.completedTasks?.[index] ?? [];
   return open.some((t) => t.trim()) || done.some((t) => t.trim());
 }
+
+/**
+ * Puts a ticked-off task back at the top of its project, for a tick made by
+ * mistake. It takes the place of the project's last blank line, so the list
+ * keeps its length. Returns null when every line is full.
+ */
+export function putBackTask(
+  tasks: string[],
+  done: string[],
+  doneIndex: number
+): { tasks: string[]; done: string[] } | null {
+  const text = done[doneIndex]?.trim();
+  if (!text) return null;
+  let blank = -1;
+  for (let i = tasks.length - 1; i >= 0; i--) {
+    if (!tasks[i]?.trim()) {
+      blank = i;
+      break;
+    }
+  }
+  if (blank === -1) return null;
+  const open = [...tasks.slice(0, blank), ...tasks.slice(blank + 1)];
+  return {
+    tasks: [text, ...open],
+    done: [...done.slice(0, doneIndex), ...done.slice(doneIndex + 1)],
+  };
+}

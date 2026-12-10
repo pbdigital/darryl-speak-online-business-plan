@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { completeTask, projectHasTasks } from "./project-matrix.ts";
+import { completeTask, projectHasTasks, putBackTask } from "./project-matrix.ts";
 
 test("ticking the top task moves the rest up and opens a blank line at the bottom", () => {
   assert.deepEqual(completeTask(["a", "b", "c", "d", "e", "f"], 0), ["b", "c", "d", "e", "f", ""]);
@@ -36,4 +36,20 @@ test("a project needs a name, and older plans without a done list still work", (
   assert.equal(projectHasTasks({ projectNames: ["", "B"], tasks: [["a"], [""]] }, 0), false);
   assert.equal(projectHasTasks({ projectNames: ["A"], tasks: [["a"]] }, 0), true);
   assert.equal(projectHasTasks({ projectNames: ["A"], tasks: [[" "]] }, 0), false);
+});
+
+test("putting a done task back puts it at the top and uses up the last blank line", () => {
+  const result = putBackTask(["b", "c", "", "", "", ""], ["a", "z"], 0);
+  assert.deepEqual(result, { tasks: ["a", "b", "c", "", "", ""], done: ["z"] });
+});
+
+test("a done task can't go back when every line is full", () => {
+  assert.equal(putBackTask(["a", "b", "c", "d", "e", "f"], ["x"], 0), null);
+  assert.equal(putBackTask(["", ""], ["x"], 3), null);
+});
+
+test("ticking off then putting back gives the same list", () => {
+  const tasks = ["a", "b", "c", "", "", ""];
+  const after = completeTask(tasks, 0);
+  assert.deepEqual(putBackTask(after, ["a"], 0)?.tasks, tasks);
 });
