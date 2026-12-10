@@ -132,11 +132,12 @@ Deno.test('leaves out test and staff sign-ups', () => {
       'sarah@darryldavisseminars.com',
       'team@darrylspeaks.com',
       'cornacchiosb+2027plantest@gmail.com',
+      'cornacchiosb+freeplan@gmail.com',
       'jane.agent@gmail.com',
       'jane+listings@gmail.com',
       'contest.winner@gmail.com',
     ].map(isTestAccount),
-    [true, true, true, true, true, true, false, false, false]
+    [true, true, true, true, true, true, true, false, false, false]
   );
 
   const tester = { ...authUser('t'), email: 'pbdigital.tester+x@gmail.com', email_confirmed_at: '2026-11-01T00:00:00.000Z' } as unknown as User;

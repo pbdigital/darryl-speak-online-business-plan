@@ -29,9 +29,11 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
  * Test and staff sign-ups, left out of the report (Paul, 10 Dec 2026):
- * PB Digital testers, example.test addresses, DDS staff addresses, and any
- * plus-address tagged as a test (like name+2027plantest@gmail.com).
+ * PB Digital testers, example.test addresses, DDS staff addresses, any
+ * plus-address tagged as a test (like name+2027plantest@gmail.com), and the
+ * personal Gmail Sarah at DDS tests with (any plus-address on it).
  */
+const STAFF_TEST_GMAIL = ['cornacchiosb'];
 export function isTestAccount(email: string | null | undefined): boolean {
   const value = (email ?? '').toLowerCase();
   if (!value) return false;
@@ -39,7 +41,8 @@ export function isTestAccount(email: string | null | undefined): boolean {
   if (local.includes('pbdigital') || domain.includes('pbdigital')) return true;
   if (domain === 'example.test' || domain.endsWith('.example.test')) return true;
   if (domain === 'darrylspeaks.com' || domain === 'darryldavisseminars.com') return true;
-  const plus = local.split('+')[1] ?? '';
+  const [base = '', plus = ''] = local.split('+');
+  if (domain === 'gmail.com' && STAFF_TEST_GMAIL.includes(base.replace(/\./g, ''))) return true;
   return plus.includes('test');
 }
 
