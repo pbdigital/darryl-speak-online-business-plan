@@ -1,37 +1,48 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Libre_Baskerville, Poppins, Open_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import { Toaster } from "sonner";
 import { CURRENT_PLAN_YEAR } from "@/lib/constants";
 import { MetaPixel } from "@/components/analytics/meta-pixel";
 import "./globals.css";
 
-const geistSans = Geist({
+// The fonts are stored in the app (src/app/fonts) rather than fetched from
+// Google at build time, so a failed download can't break a deploy.
+const geistSans = localFont({
+  src: "./fonts/geist-latin.woff2",
   variable: "--font-geist-sans",
-  subsets: ["latin"],
+  weight: "100 900",
 });
 
-const geistMono = Geist_Mono({
+const geistMono = localFont({
+  src: "./fonts/geist-mono-latin.woff2",
   variable: "--font-geist-mono",
-  subsets: ["latin"],
+  weight: "100 900",
 });
 
-const libreBaskerville = Libre_Baskerville({
+const libreBaskerville = localFont({
+  src: [
+    { path: "./fonts/libre-baskerville-latin.woff2", weight: "400 700", style: "normal" },
+    { path: "./fonts/libre-baskerville-400-italic-latin.woff2", weight: "400", style: "italic" },
+    { path: "./fonts/libre-baskerville-700-italic-latin.woff2", weight: "700", style: "italic" },
+  ],
   variable: "--font-serif",
-  subsets: ["latin"],
-  weight: ["400", "700"],
-  style: ["normal", "italic"],
 });
 
-const poppins = Poppins({
+const poppins = localFont({
+  src: [
+    { path: "./fonts/poppins-300-latin.woff2", weight: "300", style: "normal" },
+    { path: "./fonts/poppins-400-latin.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/poppins-500-latin.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/poppins-600-latin.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/poppins-700-latin.woff2", weight: "700", style: "normal" },
+  ],
   variable: "--font-poppins",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
 });
 
-const openSans = Open_Sans({
+const openSans = localFont({
+  src: "./fonts/open-sans-latin.woff2",
   variable: "--font-open-sans",
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
+  weight: "300 800",
 });
 
 export const metadata: Metadata = {
