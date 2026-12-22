@@ -1,47 +1,79 @@
-import { type EmailOtpType } from '@supabase/supabase-js';
 import { after, NextResponse, type NextRequest } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { recordPlanEvent } from '@/lib/keap/events';
 import { sendRegistrationEvent } from '@/lib/meta-capi';
+import {
+  EXPIRED_LINK_MESSAGE,
+  LINK_PAGE_PATH,
+  hasLinkToken,
+  linkPageQuery,
+  readEmailLink,
+} from '@/lib/email-link';
 
 /**
  * Email link landing route for sign-up confirmation and password reset.
  *
- * Accepts either a token hash (our email templates, works on any device) or a
- * PKCE code (Supabase's default templates). On success the session cookie is
- * set and the user is sent on to `next`.
+ * Opening the link (GET) checks nothing. It sends the person on to a page with
+ * a button, and the token is only checked when that button posts back here.
+ * Mail scanners open links to check them, and checking the token on that first
+ * open used it up before the person clicked (Ruth, 20 Dec 2026). Links already
+ * sitting in inboxes point here too, so they get the button page as well.
  */
 export async function GET(request: NextRequest) {
-  const { searchParams } = request.nextUrl;
-  const tokenHash = searchParams.get('token_hash');
-  const type = searchParams.get('type') as EmailOtpType | null;
-  const code = searchParams.get('code');
-  const next = safeNext(searchParams.get('next'));
+  const link = readEmailLink(request.nextUrl.searchParams);
+  if (!hasLinkToken(link)) return redirectToLogin(request);
+
+  const page = new URL(LINK_PAGE_PATH, request.url);
+  page.search = linkPageQuery(link);
+  return NextResponse.redirect(page, 303);
+}
+
+/**
+ * The button on the link page posts here. Accepts either a token hash (our
+ * email templates, works on any device) or a PKCE code (Supabase's default
+ * templates). On success the session cookie is set and the person is sent on
+ * to `next`.
+ */
+export async function POST(request: NextRequest) {
+  let form: FormData;
+  try {
+    form = await request.formData();
+  } catch {
+    return redirectToLogin(request);
+  }
+  const link = readEmailLink({
+    get: (name) => {
+      const value = form.get(name);
+      return typeof value === 'string' ? value : null;
+    },
+  });
 
   const supabase = await createClient();
 
   let error: unknown = null;
-  if (tokenHash && type) {
-    ({ error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type }));
-  } else if (code) {
-    ({ error } = await supabase.auth.exchangeCodeForSession(code));
+  if (link.tokenHash && link.type) {
+    ({ error } = await supabase.auth.verifyOtp({ token_hash: link.tokenHash, type: link.type }));
+  } else if (link.code) {
+    ({ error } = await supabase.auth.exchangeCodeForSession(link.code));
   } else {
     error = new Error('Missing token');
   }
 
   if (error) {
     console.error('Email link verification failed:', error);
-    const loginUrl = new URL('/login', request.url);
-    loginUrl.searchParams.set(
-      'error',
-      'That link has expired or was already used. Log in, or ask for a new link.'
-    );
-    return NextResponse.redirect(loginUrl);
+    return redirectToLogin(request);
   }
 
   await recordSignUp(supabase, request);
 
-  return NextResponse.redirect(new URL(next, request.url));
+  // 303 so the browser follows with a GET, not a second POST.
+  return NextResponse.redirect(new URL(link.next, request.url), 303);
+}
+
+function redirectToLogin(request: NextRequest) {
+  const loginUrl = new URL('/login', request.url);
+  loginUrl.searchParams.set('error', EXPIRED_LINK_MESSAGE);
+  return NextResponse.redirect(loginUrl, 303);
 }
 
 /**
@@ -86,14 +118,4 @@ async function recordSignUp(
   } catch (err) {
     console.error('Failed to record signed_up plan event:', err);
   }
-}
-
-// Only allow same-site paths, so the link cannot send people elsewhere.
-function safeNext(next: string | null): string {
-  // Same-site paths only: a plain path with optional query, nothing that a
-  // URL parser could turn into another host (tabs, newlines, //, backslashes)
-  if (next && /^\/(?!\/)[A-Za-z0-9\-._~\/?=&%]*$/.test(next)) {
-    return next;
-  }
-  return '/plan';
 }
